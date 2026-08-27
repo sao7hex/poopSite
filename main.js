@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { initLiveClock(); } catch (e) { console.warn('Clock error:', e); }
     try { initBackgroundCanvas(); } catch (e) { console.warn('Background canvas error:', e); }
     try { initGraphCanvas(); } catch (e) { console.warn('Graph canvas error:', e); }
+    try { initReflectionChecklist(); } catch (e) { console.warn('Reflection error:', e); }
 });
 
 // ------------------------------------------
@@ -71,7 +72,7 @@ function initThemeManager() {
 
     function setTheme(theme) {
         htmlElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem('synergy-theme', theme); } catch (e) {}
+        try { localStorage.setItem('synergy-theme', theme); } catch (e) { }
         window.dispatchEvent(new CustomEvent('themeChange', { detail: { theme } }));
     }
 }
@@ -477,4 +478,88 @@ function initGraphCanvas() {
         requestAnimationFrame(render);
     }
     render();
+}
+
+// ------------------------------------------
+// 6. Self-Reflection Checklist & Hackathon GO Trigger
+// ------------------------------------------
+function initReflectionChecklist() {
+    const checkboxes = document.querySelectorAll('.reflection-item input[type="checkbox"]');
+    const triggerBox = document.getElementById('hackathon-trigger-box');
+    const goBtn = document.getElementById('btn-hackathon-go');
+
+    if (!checkboxes.length || !triggerBox) return;
+
+    function checkAllCompleted() {
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+        if (allChecked) {
+            if (!triggerBox.classList.contains('active')) {
+                triggerBox.classList.add('active');
+                triggerBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                launchConfetti();
+            }
+        } else {
+            triggerBox.classList.remove('active');
+        }
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', checkAllCompleted);
+    });
+
+    if (goBtn) {
+        goBtn.addEventListener('click', () => {
+            launchConfetti();
+            alert('🚀 【出撃準備完了！】\n\n奇跡の天才革命家 T.K. と共に、ハッカソンでの大勝利へ向けて出撃します！！\n散っていった仲間の想いを胸に、最高のチームワークで奇跡を起こそう！✨ \nチームワークの合言葉は複雑系解析論に!');
+        });
+    }
+}
+
+// Party Confetti Celebration Animation
+function launchConfetti() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const confettiCount = 120;
+    const colors = ['#d4a373', '#e07a5f', '#f4a261', '#2a9d8f', '#e76f51', '#ffffff', '#52b788'];
+    const confetti = [];
+
+    for (let i = 0; i < confettiCount; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height + Math.random() * 50,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 6,
+            vy: -(Math.random() * 12 + 10),
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.2
+        });
+    }
+
+    let frames = 0;
+    function animateConfetti() {
+        frames++;
+        confetti.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.3; // Gravity
+            p.rotation += p.vRot;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            ctx.restore();
+        });
+
+        if (frames < 180) {
+            requestAnimationFrame(animateConfetti);
+        }
+    }
+    animateConfetti();
 }
