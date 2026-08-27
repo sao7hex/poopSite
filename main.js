@@ -41,7 +41,7 @@ function initCustomCursor() {
     }
     animateCursor();
 
-    const hoverables = document.querySelectorAll('a, button, input, .lesson-card, .reflection-item, .studio-graph-card, .author-card');
+    const hoverables = document.querySelectorAll('a, button, input, .lesson-card, .reflection-item, .studio-graph-card, .author-text-content');
     hoverables.forEach(el => {
         el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
         el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
