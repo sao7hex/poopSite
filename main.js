@@ -1,13 +1,13 @@
 // ==========================================
-// ATELIER MONOCHROME - Interactive Engine
+// ATELIER MONOCHROME - Interactive Engine (Defensive & Robust)
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    initCustomCursor();
-    initThemeManager();
-    initLiveClock();
-    initHeroCanvas();
-    initStudioCanvas();
+    try { initCustomCursor(); } catch (e) { console.warn('Cursor init warning:', e); }
+    try { initThemeManager(); } catch (e) { console.warn('Theme init warning:', e); }
+    try { initLiveClock(); } catch (e) { console.warn('Clock init warning:', e); }
+    try { initHeroCanvas(); } catch (e) { console.warn('Hero canvas init warning:', e); }
+    try { initStudioCanvas(); } catch (e) { console.warn('Studio canvas init warning:', e); }
 });
 
 // ------------------------------------------
@@ -27,7 +27,6 @@ function initCustomCursor() {
     window.addEventListener('mousemove', (e) => {
         mouseX = e.clientX;
         mouseY = e.clientY;
-
         dot.style.left = `${mouseX}px`;
         dot.style.top = `${mouseY}px`;
     });
@@ -35,15 +34,12 @@ function initCustomCursor() {
     function animateCursor() {
         followerX += (mouseX - followerX) * 0.15;
         followerY += (mouseY - followerY) * 0.15;
-
         follower.style.left = `${followerX}px`;
         follower.style.top = `${followerY}px`;
-
         requestAnimationFrame(animateCursor);
     }
     animateCursor();
 
-    // Hover Scaling for Interactive Elements
     const hoverables = document.querySelectorAll('a, button, input, .craft-card');
     hoverables.forEach(el => {
         el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
@@ -64,15 +60,21 @@ function initThemeManager() {
 
     setTheme(initialTheme);
 
-    themeBtn.addEventListener('click', () => {
-        const currentTheme = htmlElement.getAttribute('data-theme');
-        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        setTheme(nextTheme);
-    });
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(nextTheme);
+        });
+    }
 
     function setTheme(theme) {
         htmlElement.setAttribute('data-theme', theme);
-        localStorage.setItem('atelier-theme', theme);
+        try {
+            localStorage.setItem('atelier-theme', theme);
+        } catch (e) {
+            // クッキー制限やプライベートモード対策
+        }
         window.dispatchEvent(new CustomEvent('themeChange', { detail: { theme } }));
     }
 }
@@ -106,12 +108,14 @@ function initHeroCanvas() {
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    let width, height;
+    if (!ctx) return;
+
+    let width = 0, height = 0;
     let mouseX = 0, mouseY = 0;
 
     function resize() {
-        width = canvas.width = canvas.offsetWidth;
-        height = canvas.height = canvas.offsetHeight;
+        width = canvas.width = canvas.offsetWidth || 300;
+        height = canvas.height = canvas.offsetHeight || 150;
     }
     resize();
     window.addEventListener('resize', resize);
@@ -124,6 +128,11 @@ function initHeroCanvas() {
 
     let step = 0;
     function render() {
+        if (width === 0 || height === 0) {
+            requestAnimationFrame(render);
+            return;
+        }
+
         ctx.clearRect(0, 0, width, height);
 
         const theme = document.documentElement.getAttribute('data-theme');
@@ -174,6 +183,8 @@ function initStudioCanvas() {
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
     const densityInput = document.getElementById('param-density');
     const speedInput = document.getElementById('param-speed');
     const valDensity = document.getElementById('val-density');
@@ -184,70 +195,81 @@ function initStudioCanvas() {
     const resetBtn = document.getElementById('btn-reset-studio');
     const modeButtons = document.querySelectorAll('.mode-btn');
 
-    let width, height;
-    let particleCount = parseInt(densityInput.value, 10);
-    let speedMult = parseFloat(speedInput.value);
+    let width = 0, height = 0;
+    let particleCount = densityInput ? parseInt(densityInput.value, 10) : 120;
+    let speedMult = speedInput ? parseFloat(speedInput.value) : 1.0;
     let currentMode = 'grid';
     let mouseX = 0, mouseY = 0;
 
     function resize() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        width = canvas.width = rect.width;
-        height = canvas.height = rect.height;
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        width = canvas.width = rect.width || 600;
+        height = canvas.height = rect.height || 400;
         if (resIndicator) resIndicator.textContent = `${Math.round(width)}x${Math.round(height)}`;
     }
     resize();
     window.addEventListener('resize', resize);
 
-    canvas.parentElement.addEventListener('mousemove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        mouseX = e.clientX - rect.left;
-        mouseY = e.clientY - rect.top;
-        if (mouseCoordsEl) {
-            mouseCoordsEl.textContent = `X: ${Math.round(mouseX).toString().padStart(3, '0')} | Y: ${Math.round(mouseY).toString().padStart(3, '0')}`;
-        }
-    });
-
-    // Control Inputs
-    densityInput.addEventListener('input', (e) => {
-        particleCount = parseInt(e.target.value, 10);
-        valDensity.textContent = particleCount;
-        createParticles();
-    });
-
-    speedInput.addEventListener('input', (e) => {
-        speedMult = parseFloat(e.target.value);
-        valSpeed.textContent = speedMult.toFixed(1);
-    });
-
-    modeButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            modeButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentMode = btn.getAttribute('data-mode');
+    if (canvas.parentElement) {
+        canvas.parentElement.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+            if (mouseCoordsEl) {
+                mouseCoordsEl.textContent = `X: ${Math.round(mouseX).toString().padStart(3, '0')} | Y: ${Math.round(mouseY).toString().padStart(3, '0')}`;
+            }
         });
-    });
+    }
 
-    resetBtn.addEventListener('click', () => {
-        densityInput.value = 120;
-        speedInput.value = 1.0;
-        particleCount = 120;
-        speedMult = 1.0;
-        valDensity.textContent = '120';
-        valSpeed.textContent = '1.0';
-        currentMode = 'grid';
-        modeButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'grid'));
-        createParticles();
-    });
+    if (densityInput) {
+        densityInput.addEventListener('input', (e) => {
+            particleCount = parseInt(e.target.value, 10);
+            if (valDensity) valDensity.textContent = particleCount;
+            createParticles();
+        });
+    }
 
-    // Particles Data
+    if (speedInput) {
+        speedInput.addEventListener('input', (e) => {
+            speedMult = parseFloat(e.target.value);
+            if (valSpeed) valSpeed.textContent = speedMult.toFixed(1);
+        });
+    }
+
+    if (modeButtons.length > 0) {
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.getAttribute('data-mode') || 'grid';
+            });
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (densityInput) densityInput.value = 120;
+            if (speedInput) speedInput.value = 1.0;
+            particleCount = 120;
+            speedMult = 1.0;
+            if (valDensity) valDensity.textContent = '120';
+            if (valSpeed) valSpeed.textContent = '1.0';
+            currentMode = 'grid';
+            modeButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'grid'));
+            createParticles();
+        });
+    }
+
     let particles = [];
     function createParticles() {
         particles = [];
-        for (let i = 0; i < particleCount; i++) {
+        const count = width > 0 ? particleCount : 50;
+        for (let i = 0; i < count; i++) {
             particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
+                x: Math.random() * (width || 600),
+                y: Math.random() * (height || 400),
                 vx: (Math.random() - 0.5) * 1.5,
                 vy: (Math.random() - 0.5) * 1.5,
                 size: Math.random() * 2 + 1,
@@ -257,7 +279,6 @@ function initStudioCanvas() {
     }
     createParticles();
 
-    // FPS Loop
     let lastTime = performance.now();
     let frameCount = 0;
 
@@ -282,7 +303,6 @@ function initStudioCanvas() {
                 if (p.x < 0 || p.x > width) p.vx *= -1;
                 if (p.y < 0 || p.y > height) p.vy *= -1;
 
-                // Draw connections
                 for (let j = idx + 1; j < particles.length; j++) {
                     const p2 = particles[j];
                     const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
@@ -313,7 +333,6 @@ function initStudioCanvas() {
                 p.y += Math.sin(angle) * (150 / (dist + 30)) * 2 * speedMult;
             }
 
-            // Draw Particle Dot
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
             ctx.fillStyle = primaryColor;
