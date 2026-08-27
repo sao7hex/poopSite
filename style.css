@@ -1,21 +1,21 @@
 /* ==========================================
-   ATELIER MONOCHROME - Core Stylesheet
+   SYNERGY LAB - Groupwork Lessons Stylesheet
    Design Paradigm: Modern Architectural Editorial
-   Theme: Complex Systems Dynamics
+   Theme: Teamwork Dynamics & Enlightenment
    ========================================== */
 
 /* ------------------------------------------
    Tokens & Color Palettes
    ------------------------------------------ */
 :root[data-theme="dark"] {
-    --bg-main: #0d0e10;
-    --bg-card: #151619;
-    --bg-card-hover: #1c1d22;
+    --bg-main: #0a0b0d;
+    --bg-card: rgba(21, 22, 25, 0.75);
+    --bg-card-hover: rgba(28, 29, 34, 0.9);
     --border-color: rgba(255, 255, 255, 0.1);
     --border-active: rgba(212, 163, 115, 0.5);
     
     --text-primary: #e8e4df;
-    --text-secondary: #908d88;
+    --text-secondary: #a09d98;
     --text-accent: #d4a373;
     --text-accent-hover: #e0b080;
 
@@ -27,14 +27,14 @@
 }
 
 :root[data-theme="light"] {
-    --bg-main: #f5f3ef;
-    --bg-card: #ffffff;
-    --bg-card-hover: #edeae4;
+    --bg-main: #f7f5f0;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
     --border-color: rgba(20, 20, 22, 0.1);
     --border-active: rgba(184, 92, 55, 0.5);
     
     --text-primary: #141416;
-    --text-secondary: #6e6c67;
+    --text-secondary: #5e5c57;
     --text-accent: #b85c37;
     --text-accent-hover: #a04b28;
 
@@ -69,6 +69,22 @@ body {
     overflow-x: hidden;
     transition: background-color 0.4s ease, color 0.4s ease;
     cursor: default;
+    position: relative;
+}
+
+/* ------------------------------------------
+   Background Fullscreen Canvas
+   ------------------------------------------ */
+#bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.65;
+    transition: opacity 0.5s ease;
 }
 
 /* ------------------------------------------
@@ -146,15 +162,15 @@ body {
     left: 0;
     width: 100%;
     z-index: 100;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border-color);
-    background-color: rgba(13, 14, 16, 0.7);
+    background-color: rgba(10, 11, 13, 0.75);
     transition: background-color 0.4s, border-color 0.4s;
 }
 
 :root[data-theme="light"] .site-header {
-    background-color: rgba(245, 243, 239, 0.85);
+    background-color: rgba(247, 245, 240, 0.85);
 }
 
 .header-inner {
@@ -254,24 +270,32 @@ body {
 :root[data-theme="light"] .theme-text-light { display: inline; }
 
 /* ------------------------------------------
+   Content Wrapper
+   ------------------------------------------ */
+.content-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+/* ------------------------------------------
    Hero Section
    ------------------------------------------ */
 .hero-section {
     position: relative;
-    padding: 10rem 2rem 5rem;
+    padding: 12rem 2rem 8rem;
     max-width: 1300px;
     margin: 0 auto;
-    min-height: 85vh;
+    min-height: 80vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    z-index: 1;
+    justify-content: center;
 }
 
 .hero-meta {
     display: flex;
     gap: 1.5rem;
     margin-bottom: 2rem;
+    flex-wrap: wrap;
 }
 
 .meta-tag {
@@ -282,11 +306,13 @@ body {
     border: 1px solid var(--border-color);
     padding: 0.3rem 0.8rem;
     border-radius: 4px;
+    background-color: var(--bg-card);
+    backdrop-filter: blur(8px);
 }
 
 .hero-heading {
     font-family: 'Syne', sans-serif;
-    font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+    font-size: clamp(3rem, 7vw, 6rem);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.03em;
@@ -305,9 +331,9 @@ body {
 }
 
 .hero-lead {
-    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
     color: var(--text-secondary);
-    max-width: 650px;
+    max-width: 680px;
     font-weight: 300;
     line-height: 1.7;
     margin-bottom: 3rem;
@@ -317,6 +343,7 @@ body {
     display: flex;
     gap: 1.25rem;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 /* Buttons */
@@ -326,7 +353,7 @@ body {
     gap: 0.75rem;
     background-color: var(--text-primary);
     color: var(--bg-main);
-    padding: 0.9rem 2rem;
+    padding: 0.95rem 2.2rem;
     border-radius: 4px;
     text-decoration: none;
     font-weight: 600;
@@ -344,8 +371,10 @@ body {
 .btn-secondary {
     display: inline-flex;
     align-items: center;
-    padding: 0.9rem 2rem;
+    padding: 0.95rem 2.2rem;
     border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    backdrop-filter: blur(8px);
     color: var(--text-primary);
     text-decoration: none;
     font-weight: 500;
@@ -357,46 +386,6 @@ body {
 .btn-secondary:hover {
     border-color: var(--border-active);
     color: var(--text-accent);
-}
-
-/* Hero Interactive Canvas Container */
-.hero-canvas-container {
-    position: relative;
-    width: 100%;
-    height: 320px;
-    margin-top: 4rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    overflow: hidden;
-    background-color: var(--bg-card);
-    cursor: grab;
-}
-
-.hero-canvas-container:active {
-    cursor: grabbing;
-}
-
-#hero-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.canvas-hint {
-    position: absolute;
-    bottom: 1rem;
-    right: 1.25rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    background-color: rgba(13, 14, 16, 0.75);
-    padding: 0.4rem 0.8rem;
-    border-radius: 4px;
-    border: 1px solid var(--border-color);
 }
 
 /* ------------------------------------------
@@ -425,19 +414,99 @@ body {
 }
 
 /* ------------------------------------------
+   Lessons Section
+   ------------------------------------------ */
+.lessons-section {
+    padding: 6rem 2rem;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2rem;
+}
+
+.lesson-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 2.5rem;
+    border-radius: 8px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.35s ease;
+}
+
+.lesson-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--border-active);
+    background-color: var(--bg-card-hover);
+}
+
+.lesson-card.wide-card {
+    grid-column: 1 / -1;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.lesson-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-accent);
+    letter-spacing: 0.08em;
+}
+
+.lesson-symbol {
+    font-size: 1.2rem;
+}
+
+.lesson-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+}
+
+.lesson-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-weight: 300;
+}
+
+.lesson-quote {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--text-accent);
+    border-left: 2px solid var(--border-active);
+    padding-left: 1rem;
+    margin-top: auto;
+}
+
+/* ------------------------------------------
    Studio / Interactive Section
    ------------------------------------------ */
 .studio-section {
     padding: 6rem 2rem;
     max-width: 1300px;
     margin: 0 auto;
-    z-index: 1;
-    position: relative;
 }
 
 .studio-grid {
     display: grid;
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 360px 1fr;
     gap: 2rem;
     align-items: stretch;
 }
@@ -447,9 +516,10 @@ body {
     border: 1px solid var(--border-color);
     padding: 2rem;
     border-radius: 8px;
+    backdrop-filter: blur(12px);
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.75rem;
 }
 
 .control-group {
@@ -522,30 +592,6 @@ body {
     border-color: var(--text-accent);
 }
 
-/* Formula Box */
-.formula-box {
-    background-color: var(--bg-main);
-    border: 1px solid var(--border-color);
-    padding: 0.8rem 1rem;
-    border-radius: 4px;
-}
-
-.formula-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--text-accent);
-    display: block;
-    margin-bottom: 0.4rem;
-    letter-spacing: 0.05em;
-}
-
-.formula-code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-}
-
 .studio-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -591,120 +637,74 @@ body {
     color: var(--text-accent);
 }
 
-/* Studio Viewport */
-.studio-viewport {
-    position: relative;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    overflow: hidden;
-    min-height: 520px;
+.studio-info-box {
     background-color: var(--bg-card);
-    cursor: crosshair;
-}
-
-#studio-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.viewport-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    display: flex;
-    justify-content: space-between;
-    padding: 1.25rem;
-}
-
-.corner-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    letter-spacing: 0.05em;
-    background-color: rgba(13, 14, 16, 0.6);
-    padding: 0.3rem 0.6rem;
-    border-radius: 4px;
     border: 1px solid var(--border-color);
+    padding: 2.5rem;
+    border-radius: 8px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-.corner-tag.bottom-right {
-    align-self: flex-end;
-    margin-left: auto;
+.info-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.info-desc {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-size: 0.95rem;
 }
 
 /* ------------------------------------------
-   Craft / Philosophy Section
+   Reflection Section
    ------------------------------------------ */
 .craft-section {
     padding: 6rem 2rem;
     max-width: 1300px;
     margin: 0 auto;
-    z-index: 1;
-    position: relative;
 }
 
-.craft-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 2rem;
-}
-
-.craft-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 2.5rem;
-    border-radius: 8px;
+.reflection-list {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    transition: all 0.35s ease;
+    gap: 1.25rem;
 }
 
-.craft-card:hover {
-    transform: translateY(-6px);
+.reflection-item {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.reflection-item:hover {
     border-color: var(--border-active);
     background-color: var(--bg-card-hover);
 }
 
-.card-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--text-accent);
-    margin-bottom: 1.5rem;
+.reflection-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--text-accent);
+    cursor: pointer;
 }
 
-.card-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin-bottom: 0.75rem;
-    letter-spacing: -0.01em;
-}
-
-.card-desc {
-    color: var(--text-secondary);
-    font-size: 0.925rem;
-    line-height: 1.7;
-    margin-bottom: 2rem;
-    font-weight: 300;
-}
-
-.card-footer {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
-    padding: 0.2rem 0.6rem;
-    border-radius: 3px;
+.reflection-item label {
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--text-primary);
+    user-select: none;
 }
 
 /* ------------------------------------------
@@ -715,8 +715,8 @@ body {
     padding: 3rem 2rem;
     max-width: 1300px;
     margin: 4rem auto 0;
-    z-index: 1;
     position: relative;
+    z-index: 1;
 }
 
 .footer-inner {

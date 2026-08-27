@@ -1,14 +1,13 @@
 // ==========================================
-// ATELIER MONOCHROME - Complex Systems Dynamics Engine
-// Nonlinear Systems, Chaos Theory & Strange Attractors
+// SYNERGY LAB - Groupwork Dynamics Engine
+// Fullscreen Background Dynamics & Interaction
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
     try { initCustomCursor(); } catch (e) { console.warn('Cursor error:', e); }
     try { initThemeManager(); } catch (e) { console.warn('Theme error:', e); }
     try { initLiveClock(); } catch (e) { console.warn('Clock error:', e); }
-    try { initHeroCanvas(); } catch (e) { console.warn('Hero canvas error:', e); }
-    try { initStudioCanvas(); } catch (e) { console.warn('Studio canvas error:', e); }
+    try { initBackgroundCanvas(); } catch (e) { console.warn('Background canvas error:', e); }
 });
 
 // ------------------------------------------
@@ -41,7 +40,7 @@ function initCustomCursor() {
     }
     animateCursor();
 
-    const hoverables = document.querySelectorAll('a, button, input, .craft-card');
+    const hoverables = document.querySelectorAll('a, button, input, .lesson-card, .reflection-item');
     hoverables.forEach(el => {
         el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
         el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
@@ -55,7 +54,7 @@ function initThemeManager() {
     const themeBtn = document.getElementById('theme-toggle');
     const htmlElement = document.documentElement;
 
-    const savedTheme = localStorage.getItem('atelier-theme');
+    const savedTheme = localStorage.getItem('synergy-theme');
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const initialTheme = savedTheme || (systemDark ? 'dark' : 'light');
 
@@ -71,7 +70,7 @@ function initThemeManager() {
 
     function setTheme(theme) {
         htmlElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem('atelier-theme', theme); } catch (e) {}
+        try { localStorage.setItem('synergy-theme', theme); } catch (e) {}
         window.dispatchEvent(new CustomEvent('themeChange', { detail: { theme } }));
     }
 }
@@ -98,394 +97,223 @@ function initLiveClock() {
 }
 
 // ------------------------------------------
-// 4. Hero Section: 3D Lorenz Attractor Simulation
+// 4. Fullscreen Background Dynamics Engine
 // ------------------------------------------
-function initHeroCanvas() {
-    const canvas = document.getElementById('hero-canvas');
+function initBackgroundCanvas() {
+    const canvas = document.getElementById('bg-canvas');
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = 0, height = 0;
-    let angleX = 0.5, angleY = 0.5;
-    let isDragging = false;
-    let lastMouseX = 0, lastMouseY = 0;
-
-    const container = canvas.parentElement;
-
-    function resize() {
-        width = canvas.width = container ? container.offsetWidth : 800;
-        height = canvas.height = container ? container.offsetHeight : 320;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    if (container) {
-        container.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-
-        window.addEventListener('mouseup', () => isDragging = false);
-
-        window.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - lastMouseX;
-            const dy = e.clientY - lastMouseY;
-            angleY += dx * 0.005;
-            angleX += dy * 0.005;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-    }
-
-    // Lorenz Attractor Parameters
-    const sigma = 10;
-    const rho = 28;
-    const beta = 8 / 3;
-
-    let x = 0.1, y = 0, z = 0;
-    const points = [];
-    const maxPoints = 1200;
-
-    function render() {
-        if (!width || !height) {
-            requestAnimationFrame(render);
-            return;
-        }
-
-        // Compute Lorenz Differential Equations
-        const dt = 0.008;
-        const dx = sigma * (y - x) * dt;
-        const dy = (x * (rho - z) - y) * dt;
-        const dz = (x * y - beta * z) * dt;
-
-        x += dx;
-        y += dy;
-        z += dz;
-
-        points.push({ x, y, z });
-        if (points.length > maxPoints) points.shift();
-
-        // Slow auto rotation when not dragging
-        if (!isDragging) {
-            angleY += 0.003;
-        }
-
-        ctx.clearRect(0, 0, width, height);
-
-        const theme = document.documentElement.getAttribute('data-theme');
-        const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
-
-        ctx.lineWidth = 1.2;
-
-        const scale = Math.min(width, height) / 65;
-        const cx = width / 2;
-        const cy = height / 2 + 10;
-
-        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
-        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-
-        ctx.beginPath();
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            const pz = p.z - 25; // center around attractor balance point
-
-            // 3D Rotation
-            const rx1 = p.x * cosY + pz * sinY;
-            const ry1 = p.y;
-            const rz1 = -p.x * sinY + pz * cosY;
-
-            const rx2 = rx1;
-            const ry2 = ry1 * cosX - rz1 * sinX;
-
-            const screenX = cx + rx2 * scale;
-            const screenY = cy + ry2 * scale;
-
-            if (i === 0) {
-                ctx.moveTo(screenX, screenY);
-            } else {
-                ctx.lineTo(screenX, screenY);
-            }
-        }
-
-        const alpha = theme === 'dark' ? 0.75 : 0.85;
-        ctx.strokeStyle = primaryColor;
-        ctx.globalAlpha = alpha;
-        ctx.stroke();
-        ctx.globalAlpha = 1.0;
-
-        // Head glowing particle
-        if (points.length > 0) {
-            const lastP = points[points.length - 1];
-            const pz = lastP.z - 25;
-            const rx1 = lastP.x * cosY + pz * sinY;
-            const ry1 = lastP.y;
-            const rz1 = -lastP.x * sinY + pz * cosY;
-            const rx2 = rx1;
-            const ry2 = ry1 * cosX - rz1 * sinX;
-
-            const headX = cx + rx2 * scale;
-            const headY = cy + ry2 * scale;
-
-            ctx.beginPath();
-            ctx.arc(headX, headY, 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = primaryColor;
-            ctx.fill();
-        }
-
-        requestAnimationFrame(render);
-    }
-    render();
-}
-
-// ------------------------------------------
-// 5. Complex Systems Laboratory Studio
-// (Lorenz, Clifford, Thomas Attractors)
-// ------------------------------------------
-function initStudioCanvas() {
-    const canvas = document.getElementById('studio-canvas');
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const speedInput = document.getElementById('param-speed');
-    const trailInput = document.getElementById('param-trail');
-    const valSpeed = document.getElementById('val-speed');
-    const valTrail = document.getElementById('val-trail');
-    const fpsCounter = document.getElementById('fps-counter');
-    const iterIndicator = document.getElementById('iter-indicator');
-    const formulaDisplay = document.getElementById('formula-display');
-    const modelTag = document.getElementById('model-tag');
-    const mouseCoordsEl = document.getElementById('mouse-coords');
+    const diversityInput = document.getElementById('param-diversity');
+    const synergyInput = document.getElementById('param-synergy');
+    const valDiversity = document.getElementById('val-diversity');
+    const valSynergy = document.getElementById('val-synergy');
+    const statEntropy = document.getElementById('stat-entropy');
+    const statNodes = document.getElementById('stat-nodes');
     const resetBtn = document.getElementById('btn-reset-studio');
     const modeButtons = document.querySelectorAll('.mode-btn');
 
     let width = 0, height = 0;
-    let dt = speedInput ? parseFloat(speedInput.value) : 0.010;
-    let maxTrail = trailInput ? parseInt(trailInput.value, 10) : 800;
-    let currentMode = 'lorenz';
-    let iterations = 0;
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
 
-    let rotX = 0.4, rotY = 0.8;
-    let isDragging = false;
-    let lastX = 0, lastY = 0;
+    let diversityVal = diversityInput ? parseInt(diversityInput.value, 10) : 4;
+    let synergyMult = synergyInput ? parseFloat(synergyInput.value) : 0.8;
+    let currentMode = 'synergy';
 
     function resize() {
-        const parent = canvas.parentElement;
-        if (!parent) return;
-        const rect = parent.getBoundingClientRect();
-        width = canvas.width = rect.width || 600;
-        height = canvas.height = rect.height || 500;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        createNodes();
     }
-    resize();
+
     window.addEventListener('resize', resize);
 
-    if (canvas.parentElement) {
-        canvas.parentElement.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            lastX = e.clientX;
-            lastY = e.clientY;
-        });
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
 
-        window.addEventListener('mouseup', () => isDragging = false);
-
-        canvas.parentElement.addEventListener('mousemove', (e) => {
-            if (isDragging) {
-                const dx = e.clientX - lastX;
-                const dy = e.clientY - lastY;
-                rotY += dx * 0.006;
-                rotX += dy * 0.006;
-                lastX = e.clientX;
-                lastY = e.clientY;
-            }
-            if (mouseCoordsEl) {
-                mouseCoordsEl.textContent = isDragging ? 'ROTATING PHASE SPACE' : 'DRAG TO ROTATE 3D';
-            }
+    // Controls
+    if (diversityInput) {
+        diversityInput.addEventListener('input', (e) => {
+            diversityVal = parseInt(e.target.value, 10);
+            const labels = ['Low', 'Moderate', 'Balanced', 'High', 'Maximum'];
+            if (valDiversity) valDiversity.textContent = labels[diversityVal - 1] || 'Balanced';
+            createNodes();
         });
     }
 
-    if (speedInput) {
-        speedInput.addEventListener('input', (e) => {
-            dt = parseFloat(e.target.value);
-            if (valSpeed) valSpeed.textContent = dt.toFixed(3);
+    if (synergyInput) {
+        synergyInput.addEventListener('input', (e) => {
+            synergyMult = parseFloat(e.target.value);
+            if (valSynergy) valSynergy.textContent = synergyMult.toFixed(1);
         });
     }
-
-    if (trailInput) {
-        trailInput.addEventListener('input', (e) => {
-            maxTrail = parseInt(e.target.value, 10);
-            if (valTrail) valTrail.textContent = maxTrail;
-        });
-    }
-
-    const modeFormulas = {
-        lorenz: `dx/dt = σ(y - x)<br>dy/dt = x(ρ - z) - y<br>dz/dt = xy - βz`,
-        clifford: `x_{n+1} = sin(a y_n) + c cos(a x_n)<br>y_{n+1} = sin(b x_n) + d cos(b y_n)<br>(a=-1.4, b=1.6, c=1.0, d=0.7)`,
-        thomas: `dx/dt = sin(y) - b x<br>dy/dt = sin(z) - b y<br>dz/dt = sin(x) - b z<br>(b = 0.20815)`
-    };
-
-    const modeTitles = {
-        lorenz: '+ LORENZ STRANGE ATTRACTOR (3D PHASE SPACE)',
-        clifford: '+ CLIFFORD MAP ATTRACTOR (DISCRETE CHAOS)',
-        thomas: '+ THOMAS CYCLIC ATTRACTOR (3D CHAOTIC FLOW)'
-    };
 
     modeButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             modeButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            currentMode = btn.getAttribute('data-mode') || 'lorenz';
-            if (formulaDisplay) formulaDisplay.innerHTML = modeFormulas[currentMode] || '';
-            if (modelTag) modelTag.textContent = modeTitles[currentMode] || '';
-            resetState();
+            currentMode = btn.getAttribute('data-mode') || 'synergy';
+            if (statEntropy) {
+                statEntropy.textContent = currentMode === 'chaos' ? 'HIGH (CHAOS)' : (currentMode === 'harmony' ? 'HARMONIC' : 'BALANCED');
+            }
         });
     });
 
-    // Model States
-    let state = { x: 0.1, y: 0.0, z: 0.0 };
-    let points = [];
-
-    function resetState() {
-        iterations = 0;
-        points = [];
-        if (currentMode === 'lorenz') {
-            state = { x: 0.1, y: 0.0, z: 0.0 };
-        } else if (currentMode === 'clifford') {
-            state = { x: 0.1, y: 0.1, z: 0 };
-        } else if (currentMode === 'thomas') {
-            state = { x: 1.1, y: 0.0, z: 0.0 };
-        }
-    }
-    resetState();
-
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-            // Add random perturbation to initial state
-            state.x += (Math.random() - 0.5) * 0.5;
-            state.y += (Math.random() - 0.5) * 0.5;
-            state.z += (Math.random() - 0.5) * 0.5;
-            points = [];
-            iterations = 0;
+            if (diversityInput) diversityInput.value = 4;
+            if (synergyInput) synergyInput.value = 0.8;
+            diversityVal = 4;
+            synergyMult = 0.8;
+            currentMode = 'synergy';
+            if (valDiversity) valDiversity.textContent = 'High';
+            if (valSynergy) valSynergy.textContent = '0.8';
+            if (statEntropy) statEntropy.textContent = 'BALANCED';
+            modeButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'synergy'));
+            createNodes();
         });
     }
 
-    // FPS Loop
-    let lastTime = performance.now();
-    let frameCount = 0;
+    // Nodes (Team Members Dynamics Model)
+    let nodes = [];
+    function createNodes() {
+        nodes = [];
+        const count = Math.min(Math.floor((width * height) / 9000), 160);
+        if (statNodes) statNodes.textContent = count;
 
-    function render(currentTime) {
-        frameCount++;
-        if (currentTime - lastTime >= 1000) {
-            if (fpsCounter) fpsCounter.textContent = frameCount;
-            frameCount = 0;
-            lastTime = currentTime;
+        for (let i = 0; i < count; i++) {
+            nodes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * (1 + diversityVal * 0.4),
+                vy: (Math.random() - 0.5) * (1 + diversityVal * 0.4),
+                radius: Math.random() * 2.5 + 1.2,
+                phase: Math.random() * Math.PI * 2
+            });
         }
+    }
+    resize();
 
-        if (width === 0 || height === 0) {
-            requestAnimationFrame(render);
-            return;
-        }
+    // Attractor 3D Points for Chaos Mode
+    let chaosState = { x: 0.1, y: 0.1, z: 0.1 };
+    let chaosPoints = [];
 
+    let step = 0;
+    function render() {
+        step += 0.01 * synergyMult;
         ctx.clearRect(0, 0, width, height);
 
         const theme = document.documentElement.getAttribute('data-theme');
         const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
+        const strokeColor = theme === 'dark' ? 'rgba(212, 163, 115, ' : 'rgba(184, 92, 55, ';
 
-        // Step Mathematics
-        const stepsPerFrame = currentMode === 'clifford' ? 12 : 4;
+        if (currentMode === 'synergy') {
+            // Synergy Network Mode
+            const maxDist = 120 * synergyMult;
 
-        for (let s = 0; s < stepsPerFrame; s++) {
-            iterations++;
+            nodes.forEach((n, idx) => {
+                n.x += n.vx;
+                n.y += n.vy;
 
-            if (currentMode === 'lorenz') {
-                const sigma = 10, rho = 28, beta = 8 / 3;
-                const dx = sigma * (state.y - state.x) * dt;
-                const dy = (state.x * (rho - state.z) - state.y) * dt;
-                const dz = (state.x * state.y - beta * state.z) * dt;
-                state.x += dx;
-                state.y += dy;
-                state.z += dz;
-                points.push({ x: state.x, y: state.y, z: state.z });
-            } else if (currentMode === 'clifford') {
-                const a = -1.4, b = 1.6, c = 1.0, d = 0.7;
-                const nx = Math.sin(a * state.y) + c * Math.cos(a * state.x);
-                const ny = Math.sin(b * state.x) + d * Math.cos(b * state.y);
-                state.x = nx;
-                state.y = ny;
-                points.push({ x: state.x * 12, y: state.y * 12, z: 0 });
-            } else if (currentMode === 'thomas') {
-                const b = 0.20815;
-                const dx = (Math.sin(state.y) - b * state.x) * dt * 2.5;
-                const dy = (Math.sin(state.z) - b * state.y) * dt * 2.5;
-                const dz = (Math.sin(state.x) - b * state.z) * dt * 2.5;
-                state.x += dx;
-                state.y += dy;
-                state.z += dz;
-                points.push({ x: state.x * 6, y: state.y * 6, z: state.z * 6 });
-            }
-        }
+                if (n.x < 0 || n.x > width) n.vx *= -1;
+                if (n.y < 0 || n.y > height) n.vy *= -1;
 
-        while (points.length > maxTrail) {
-            points.shift();
-        }
-
-        if (iterIndicator) iterIndicator.textContent = iterations.toLocaleString();
-
-        if (!isDragging) {
-            rotY += 0.002;
-        }
-
-        // Render Geometry Points / Curves
-        const cx = width / 2;
-        const cy = height / 2;
-        const scale = Math.min(width, height) / (currentMode === 'lorenz' ? 60 : 35);
-
-        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-
-        ctx.beginPath();
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            const pz = currentMode === 'lorenz' ? p.z - 25 : p.z;
-
-            // 3D Projection Matrix
-            const rx1 = p.x * cosY + pz * sinY;
-            const ry1 = p.y;
-            const rz1 = -p.x * sinY + pz * cosY;
-
-            const rx2 = rx1;
-            const ry2 = ry1 * cosX - rz1 * sinX;
-
-            const screenX = cx + rx2 * scale;
-            const screenY = cy + ry2 * scale;
-
-            if (currentMode === 'clifford') {
-                // Clifford density dots
-                ctx.fillStyle = primaryColor;
-                ctx.globalAlpha = 0.35;
-                ctx.fillRect(screenX, screenY, 1.2, 1.2);
-            } else {
-                if (i === 0) {
-                    ctx.moveTo(screenX, screenY);
-                } else {
-                    ctx.lineTo(screenX, screenY);
+                // Mouse interaction attraction
+                const mDist = Math.hypot(mouseX - n.x, mouseY - n.y);
+                if (mDist < 160) {
+                    n.x += (mouseX - n.x) * 0.01;
+                    n.y += (mouseY - n.y) * 0.01;
                 }
+
+                // Connections
+                for (let j = idx + 1; j < nodes.length; j++) {
+                    const n2 = nodes[j];
+                    const dist = Math.hypot(n.x - n2.x, n.y - n2.y);
+                    if (dist < maxDist) {
+                        const alpha = (1 - dist / maxDist) * 0.25;
+                        ctx.beginPath();
+                        ctx.moveTo(n.x, n.y);
+                        ctx.lineTo(n2.x, n2.y);
+                        ctx.strokeStyle = `${strokeColor}${alpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+                ctx.fillStyle = primaryColor;
+                ctx.fill();
+            });
+        } else if (currentMode === 'chaos') {
+            // Chaos Attractor Mode (Lorenz Dynamics)
+            const sigma = 10, rho = 28, beta = 8 / 3;
+            const dt = 0.008 * synergyMult;
+
+            for (let k = 0; k < 3; k++) {
+                const dx = sigma * (chaosState.y - chaosState.x) * dt;
+                const dy = (chaosState.x * (rho - chaosState.z) - chaosState.y) * dt;
+                const dz = (chaosState.x * chaosState.y - beta * chaosState.z) * dt;
+                chaosState.x += dx;
+                chaosState.y += dy;
+                chaosState.z += dz;
+                chaosPoints.push({ x: chaosState.x, y: chaosState.y, z: chaosState.z });
+            }
+
+            if (chaosPoints.length > 1200) chaosPoints.splice(0, 3);
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const scale = Math.min(width, height) / 55;
+
+            ctx.beginPath();
+            for (let i = 0; i < chaosPoints.length; i++) {
+                const p = chaosPoints[i];
+                const pz = p.z - 25;
+                const cosY = Math.cos(step * 0.3);
+                const sinY = Math.sin(step * 0.3);
+
+                const rx = p.x * cosY + pz * sinY;
+                const ry = p.y;
+
+                const sx = cx + rx * scale;
+                const sy = cy + ry * scale;
+
+                if (i === 0) ctx.moveTo(sx, sy);
+                else ctx.lineTo(sx, sy);
+            }
+            ctx.strokeStyle = `${strokeColor}0.35)`;
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+        } else if (currentMode === 'harmony') {
+            // Harmonic Wave Oscillators
+            const lines = 12;
+            ctx.lineWidth = 1.2;
+
+            for (let l = 0; l < lines; l++) {
+                ctx.beginPath();
+                const yBase = (height / (lines + 1)) * (l + 1);
+
+                for (let x = 0; x <= width; x += 15) {
+                    const wave1 = Math.sin(x * 0.005 + step + l * 0.4) * 35;
+                    const wave2 = Math.cos(x * 0.01 - step * 0.5) * 20;
+                    const y = yBase + wave1 + wave2;
+
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+
+                ctx.strokeStyle = `${strokeColor}0.2)`;
+                ctx.stroke();
             }
         }
 
-        if (currentMode !== 'clifford') {
-            ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = 1.0;
-            ctx.globalAlpha = theme === 'dark' ? 0.7 : 0.85;
-            ctx.stroke();
-        }
-
-        ctx.globalAlpha = 1.0;
         requestAnimationFrame(render);
     }
-    requestAnimationFrame(render);
+    render();
 }

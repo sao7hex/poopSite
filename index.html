@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATELIER MONOCHROME — Complex Systems Dynamics</title>
-    <meta name="description" content="複雑系解析論・非線形動力学・ストレンジアトラクタを可視化するデジタル・クラフトワークスペース。">
+    <title>THE DYNAMICS OF TEAMWORK — チームワークと共創の5つの教訓</title>
+    <meta name="description" content="複雑系幾何学のダイナミクスから学ぶ、グループワークと組織コラボレーションのための5つの啓発的教訓。">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,11 +14,14 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- フルスクリーン背景キャンバス -->
+    <canvas id="bg-canvas"></canvas>
+
     <!-- カスタムカーソル -->
     <div class="cursor-dot" id="cursor-dot"></div>
     <div class="cursor-follower" id="cursor-follower"></div>
 
-    <!-- グリッド背景ライン -->
+    <!-- 背景グリッドライン -->
     <div class="grid-overlay">
         <div class="grid-line"></div>
         <div class="grid-line"></div>
@@ -31,7 +34,7 @@
         <div class="header-inner">
             <a href="#" class="brand">
                 <span class="brand-symbol">◈</span>
-                <span class="brand-name">ATELIER MONO</span>
+                <span class="brand-name">SYNERGY LAB</span>
             </a>
             
             <div class="header-status">
@@ -40,9 +43,10 @@
             </div>
 
             <nav class="main-nav">
-                <a href="#hero" class="nav-item"><span class="nav-num">01</span> Dynamics</a>
-                <a href="#interactive" class="nav-item"><span class="nav-num">02</span> Chaos Lab</a>
-                <a href="#craft" class="nav-item"><span class="nav-num">03</span> Theory</a>
+                <a href="#hero" class="nav-item"><span class="nav-num">01</span> Manifest</a>
+                <a href="#lessons" class="nav-item"><span class="nav-num">02</span> 5 Lessons</a>
+                <a href="#interactive" class="nav-item"><span class="nav-num">03</span> Simulation</a>
+                <a href="#reflection" class="nav-item"><span class="nav-num">04</span> Reflection</a>
             </nav>
 
             <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
@@ -53,151 +57,207 @@
         </div>
     </header>
 
-    <main>
+    <main class="content-wrapper">
         <!-- ヒーローセクション -->
         <section id="hero" class="hero-section">
             <div class="hero-container">
                 <div class="hero-meta">
-                    <span class="meta-tag">NONLINEAR DYNAMICS & CHAOS</span>
-                    <span class="meta-tag">VOL. 05 / 2026</span>
+                    <span class="meta-tag">ESSAY & LESSONS ON COLLABORATION</span>
+                    <span class="meta-tag">GROUPWORK DYNAMICS</span>
                 </div>
 
                 <h1 class="hero-heading">
-                    <span class="block-line">Complex Systems</span>
-                    <span class="block-line serif-italic">& Strange Attractors.</span>
+                    <span class="block-line">The Dynamics of</span>
+                    <span class="block-line serif-italic">Teamwork & Synergy.</span>
                 </h1>
 
                 <p class="hero-lead">
-                    非線形方程式が生み出す決定論的カオス、相空間の幾何学構造、そして秩序とカオスの境界線。複雑系解析論の美しい数理空間を可視化するインタラクティブ・キャンバス。
+                    チームとは単なる個の集合体ではない。個々の行動、多様な視点、そして相互の対話が複雑に絡み合い、一人の力では到達し得ない高次の秩序を生み出す「動的システム」である。
                 </p>
 
                 <div class="hero-actions">
-                    <a href="#interactive" class="btn-primary">
-                        <span class="btn-text">カオス・シミュレーターを実行</span>
-                        <span class="btn-arrow">→</span>
+                    <a href="#lessons" class="btn-primary">
+                        <span class="btn-text">5つの教訓を読み解く</span>
+                        <span class="btn-arrow">↓</span>
                     </a>
-                    <a href="#craft" class="btn-secondary">
-                        <span class="btn-text">数理モデル解説</span>
+                    <a href="#interactive" class="btn-secondary">
+                        <span class="btn-text">チーム相互作用のシミュレーション</span>
                     </a>
-                </div>
-            </div>
-
-            <!-- インタラクティブ背景キャンバス (ローレンツ・アトラクタ / 3D カオス) -->
-            <div class="hero-canvas-container">
-                <canvas id="hero-canvas"></canvas>
-                <div class="canvas-hint">
-                    <span class="hint-icon">⊹</span> LORENZ ATTRACTOR: ドラッグで3D視点をダイナミックに回転できます
                 </div>
             </div>
         </section>
 
-        <!-- インタラクティブ・スタジオ・セクション (複雑系解析ラボ) -->
-        <section id="interactive" class="studio-section">
+        <!-- 5つの教訓セクション -->
+        <section id="lessons" class="lessons-section">
             <div class="section-header">
                 <div class="section-label">
                     <span class="label-num">02</span>
-                    <span class="label-title">COMPLEX SYSTEMS LABORATORY</span>
+                    <span class="label-title">CORE PRINCIPLES</span>
                 </div>
-                <h2 class="section-heading">非線形カオス・アトラクタ発生器</h2>
+                <h2 class="section-heading">グループワークを成功に導く5つの教訓</h2>
+            </div>
+
+            <div class="lessons-grid">
+                <!-- 教訓 1 -->
+                <article class="lesson-card">
+                    <div class="card-header">
+                        <span class="lesson-num">LESSON 01</span>
+                        <span class="lesson-symbol">⚡</span>
+                    </div>
+                    <h3 class="lesson-title">バタフライ効果：小さな一歩が波及を生む</h3>
+                    <p class="lesson-desc">
+                        「自分の小さな発言なんて影響がない」という誤解を捨てよう。最初の問いかけや小さな配慮が、チーム全体の熱量を劇的に変化させる最初のトリガーとなる。
+                    </p>
+                    <div class="lesson-quote">
+                        “一つの微小な熱量が、相空間全体の軌跡を変容させる。”
+                    </div>
+                </article>
+
+                <!-- 教訓 2 -->
+                <article class="lesson-card">
+                    <div class="card-header">
+                        <span class="lesson-num">LESSON 02</span>
+                        <span class="lesson-symbol">🔄</span>
+                    </div>
+                    <h3 class="lesson-title">同調バイアスを避け、異質の共鳴を歓迎せよ</h3>
+                    <p class="lesson-desc">
+                        安易な全会一致は思考停止のサイン。異なる意見や背景を持つ個がぶつかり合い、共鳴したときにこそ、従来の枠組みを超えたイノベーションが生まれる。
+                    </p>
+                    <div class="lesson-quote">
+                        “均一な波は干渉しない。異なる波形が交差したとき、新しい模様を描く。”
+                    </div>
+                </article>
+
+                <!-- 教訓 3 -->
+                <article class="lesson-card">
+                    <div class="card-header">
+                        <span class="lesson-num">LESSON 03</span>
+                        <span class="lesson-symbol">⚖️</span>
+                    </div>
+                    <h3 class="lesson-title">自律と責任：フリーライダーの存在を相殺する</h3>
+                    <p class="lesson-desc">
+                        他者に依存するだけの個が存在すると、システム全体のエネルギーは減衰する。一人ひとりが自身の役割に所有権（Ownership）を持ち、主体的に軌跡を描くこと。
+                    </p>
+                    <div class="lesson-quote">
+                        “自立した結節点が結びつくことで、ネットワークは真の強度を得る。”
+                    </div>
+                </article>
+
+                <!-- 教訓 4 -->
+                <article class="lesson-card">
+                    <div class="card-header">
+                        <span class="lesson-num">LESSON 04</span>
+                        <span class="lesson-symbol">💬</span>
+                    </div>
+                    <h3 class="lesson-title">フィードバックループ：建設的対話による自己組織化</h3>
+                    <p class="lesson-desc">
+                        批判ではなく「観察とフィードバック」の循環を作ろう。互いの軌道を客観的にフィードバックし合うことで、チームは自発的に学習し、成長し続ける。
+                    </p>
+                    <div class="lesson-quote">
+                        “フィードバックのないシステムは衰退し、開かれた対話が自己組織化を促す。”
+                    </div>
+                </article>
+
+                <!-- 教訓 5 -->
+                <article class="lesson-card wide-card">
+                    <div class="card-header">
+                        <span class="lesson-num">LESSON 05</span>
+                        <span class="lesson-symbol">🌌</span>
+                    </div>
+                    <h3 class="lesson-title">混沌を受け入れ、新しい秩序（アトラクタ）へ昇華する</h3>
+                    <p class="lesson-desc">
+                        グループワークにおける意見の衝突や混沌状態（カオス）を恐れてはならない。カオスは崩壊の兆候ではなく、新しい高次のアイデアや解決策へ昇華するための必然的なプロセスである。
+                    </p>
+                    <div class="lesson-quote">
+                        “カオスは破壊にあらず。高次の秩序（ストレンジアトラクタ）へと繋がる遷移状態である。”
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- チームワーク相互作用シミュレーター -->
+        <section id="interactive" class="studio-section">
+            <div class="section-header">
+                <div class="section-label">
+                    <span class="label-num">03</span>
+                    <span class="label-title">INTERACTIVE DYNAMICS SIMULATOR</span>
+                </div>
+                <h2 class="section-heading">チームダイナミクス・背景パラメーター操作</h2>
             </div>
 
             <div class="studio-grid">
                 <!-- 制御パネル -->
                 <div class="studio-controls">
                     <div class="control-group">
-                        <label for="param-speed">演算ステップ速度 dt: <span id="val-speed">0.010</span></label>
-                        <input type="range" id="param-speed" min="0.002" max="0.030" step="0.001" value="0.010" class="custom-range">
+                        <label for="param-diversity">メンバーの多様性 (Diversity): <span id="val-diversity">High</span></label>
+                        <input type="range" id="param-diversity" min="1" max="5" step="1" value="4" class="custom-range">
                     </div>
 
                     <div class="control-group">
-                        <label for="param-trail">軌跡残像の長さ (Trail): <span id="val-trail">800</span> pt</label>
-                        <input type="range" id="param-trail" min="200" max="3000" step="100" value="800" class="custom-range">
+                        <label for="param-synergy">相互作用・対話強度 (Synergy): <span id="val-synergy">0.8</span></label>
+                        <input type="range" id="param-synergy" min="0.1" max="2.0" step="0.1" value="0.8" class="custom-range">
                     </div>
 
                     <div class="control-group">
-                        <label>アトラクタモデル選択</label>
+                        <label>チームダイナミクスモード</label>
                         <div class="mode-buttons">
-                            <button class="mode-btn active" data-mode="lorenz">LORENZ</button>
-                            <button class="mode-btn" data-mode="clifford">CLIFFORD</button>
-                            <button class="mode-btn" data-mode="thomas">THOMAS</button>
-                        </div>
-                    </div>
-
-                    <!-- 数式ディスプレイ -->
-                    <div class="formula-box">
-                        <span class="formula-title">SYSTEM EQUATIONS:</span>
-                        <div class="formula-code" id="formula-display">
-                            dx/dt = σ(y - x)<br>
-                            dy/dt = x(ρ - z) - y<br>
-                            dz/dt = xy - βz
+                            <button class="mode-btn active" data-mode="synergy">SYNERGY</button>
+                            <button class="mode-btn" data-mode="chaos">CHAOS</button>
+                            <button class="mode-btn" data-mode="harmony">HARMONY</button>
                         </div>
                     </div>
 
                     <div class="studio-stats">
                         <div class="stat-item">
-                            <span class="stat-title">FPS</span>
-                            <span class="stat-value" id="fps-counter">60</span>
+                            <span class="stat-title">SYSTEM ENTROPY</span>
+                            <span class="stat-value" id="stat-entropy">BALANCED</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-title">ITERATIONS</span>
-                            <span class="stat-value" id="iter-indicator">0</span>
+                            <span class="stat-title">ACTIVE NODES</span>
+                            <span class="stat-value" id="stat-nodes">150</span>
                         </div>
                     </div>
 
-                    <button id="btn-reset-studio" class="btn-reset">初期条件を摂動（リセット）</button>
+                    <button id="btn-reset-studio" class="btn-reset">チームのエネルギーをリセット</button>
                 </div>
 
-                <!-- リアルタイムキャンバスビュー -->
-                <div class="studio-viewport">
-                    <canvas id="studio-canvas"></canvas>
-                    <div class="viewport-overlay">
-                        <span class="corner-tag top-left" id="model-tag">+ LORENZ STRANGE ATTRACTOR PHASE SPACE</span>
-                        <span class="corner-tag bottom-right" id="mouse-coords">3D ROTATION MODE</span>
-                    </div>
+                <div class="studio-info-box">
+                    <h3 class="info-title">💡 背景アニメーションとグループワークの連動</h3>
+                    <p class="info-desc">
+                        背景に漂う幾何学ノード群は、チームメンバーの「個の視点」と「相互作用」を象徴しています。<br>
+                        スライダーを操作して「対話強度」を上げると、個々の粒子が繋がり合い大きな共鳴パターンを描き出します。
+                    </p>
                 </div>
             </div>
         </section>
 
-        <!-- 数理モデル解説 -->
-        <section id="craft" class="craft-section">
+        <!-- セルフレフレクション（自己省察） -->
+        <section id="reflection" class="craft-section">
             <div class="section-header">
                 <div class="section-label">
-                    <span class="label-num">03</span>
-                    <span class="label-title">THEORETICAL FOUNDATION</span>
+                    <span class="label-num">04</span>
+                    <span class="label-title">SELF-REFLECTION CHECKLIST</span>
                 </div>
-                <h2 class="section-heading">複雑系動力学の3つの幾何学</h2>
+                <h2 class="section-heading">次回のグループワークに向けた問い</h2>
             </div>
 
-            <div class="craft-grid">
-                <article class="craft-card">
-                    <div class="card-num">01 / LORENZ SYSTEM</div>
-                    <h3 class="card-title">ローレンツ・ストレンジアトラクタ</h3>
-                    <p class="card-desc">気象学者エドワード・ローレンツが発見した熱対流モデル。3次元相空間において軌道が周期性を持たず無限に引き伸ばされ折りたたまれる「バタフライ効果」の原点。</p>
-                    <div class="card-footer">
-                        <span class="tag">Deterministic Chaos</span>
-                        <span class="tag">Fractal Dimension</span>
-                    </div>
-                </article>
-
-                <article class="craft-card">
-                    <div class="card-num">02 / CLIFFORD ATTRACTOR</div>
-                    <h3 class="card-title">クリフォード離散カオス写像</h3>
-                    <p class="card-desc">三角関数を用いた2次元非線形差分方程式。パラメータの僅かな相違により、銀河の脈動や高次元の折りたたみを思わせる高密度な密度分布像を描き出します。</p>
-                    <div class="card-footer">
-                        <span class="tag">Discrete Map</span>
-                        <span class="tag">Phase Space Density</span>
-                    </div>
-                </article>
-
-                <article class="craft-card">
-                    <div class="card-num">03 / THOMAS ATTRACTOR</div>
-                    <h3 class="card-title">トーマス輪状カオス系</h3>
-                    <p class="card-desc">正弦関数減衰項を持つ3次元自律系。周期軌道からカオスへと遷移する分岐現象と、相空間を美しく絡み合う無限のパイプ状軌道を形成します。</p>
-                    <div class="card-footer">
-                        <span class="tag">Symmetric Chaos</span>
-                        <span class="tag">Bifurcation Theory</span>
-                    </div>
-                </article>
+            <div class="reflection-list">
+                <div class="reflection-item">
+                    <input type="checkbox" id="ref-1">
+                    <label for="ref-1">私はチームの議論において、自分の意見や問いかけを自発的に提示できているか？</label>
+                </div>
+                <div class="reflection-item">
+                    <input type="checkbox" id="ref-2">
+                    <label for="ref-2">自分と異なる視点や意見を否定せず、新しい可能性として傾聴できたか？</label>
+                </div>
+                <div class="reflection-item">
+                    <input type="checkbox" id="ref-3">
+                    <label for="ref-3">他者の貢献に感謝し、建設的なフィードバックを互いに伝え合えているか？</label>
+                </div>
+                <div class="reflection-item">
+                    <input type="checkbox" id="ref-4">
+                    <label for="ref-4">意見の対立や困難が生じた際、それを前進のプロセスとして前向きに捉えられたか？</label>
+                </div>
             </div>
         </section>
     </main>
@@ -206,9 +266,9 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <span class="brand-symbol">◈</span>
-                <span class="brand-name">ATELIER MONOCHROME</span>
+                <span class="brand-name">SYNERGY LAB</span>
             </div>
-            <p class="footer-copy">&copy; 2026 ATELIER MONO. Nonlinear Dynamics & Complex Systems Simulation.</p>
+            <p class="footer-copy">&copy; 2026 SYNERGY LAB. The Science & Art of Teamwork Dynamics.</p>
         </div>
     </footer>
 
