@@ -1,6 +1,7 @@
 /* ==========================================
    ATELIER MONOCHROME - Core Stylesheet
    Design Paradigm: Modern Architectural Editorial
+   Theme: Complex Systems Dynamics
    ========================================== */
 
 /* ------------------------------------------
@@ -306,7 +307,7 @@ body {
 .hero-lead {
     font-size: clamp(1rem, 1.8vw, 1.25rem);
     color: var(--text-secondary);
-    max-width: 620px;
+    max-width: 650px;
     font-weight: 300;
     line-height: 1.7;
     margin-bottom: 3rem;
@@ -362,12 +363,17 @@ body {
 .hero-canvas-container {
     position: relative;
     width: 100%;
-    height: 240px;
+    height: 320px;
     margin-top: 4rem;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     overflow: hidden;
     background-color: var(--bg-card);
+    cursor: grab;
+}
+
+.hero-canvas-container:active {
+    cursor: grabbing;
 }
 
 #hero-canvas {
@@ -387,9 +393,10 @@ body {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    background-color: rgba(13, 14, 16, 0.7);
-    padding: 0.3rem 0.6rem;
+    background-color: rgba(13, 14, 16, 0.75);
+    padding: 0.4rem 0.8rem;
     border-radius: 4px;
+    border: 1px solid var(--border-color);
 }
 
 /* ------------------------------------------
@@ -430,7 +437,7 @@ body {
 
 .studio-grid {
     display: grid;
-    grid-template-columns: 320px 1fr;
+    grid-template-columns: 340px 1fr;
     gap: 2rem;
     align-items: stretch;
 }
@@ -442,7 +449,7 @@ body {
     border-radius: 8px;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.5rem;
 }
 
 .control-group {
@@ -515,6 +522,30 @@ body {
     border-color: var(--text-accent);
 }
 
+/* Formula Box */
+.formula-box {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    padding: 0.8rem 1rem;
+    border-radius: 4px;
+}
+
+.formula-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-accent);
+    display: block;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+}
+
+.formula-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
 .studio-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -547,7 +578,7 @@ body {
     background: transparent;
     border: 1px dashed var(--border-color);
     color: var(--text-secondary);
-    padding: 0.7rem;
+    padding: 0.75rem;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.75rem;
     border-radius: 4px;
@@ -566,8 +597,9 @@ body {
     border: 1px solid var(--border-color);
     border-radius: 8px;
     overflow: hidden;
-    min-height: 480px;
+    min-height: 520px;
     background-color: var(--bg-card);
+    cursor: crosshair;
 }
 
 #studio-canvas {
@@ -593,6 +625,10 @@ body {
     font-size: 0.7rem;
     color: var(--text-secondary);
     letter-spacing: 0.05em;
+    background-color: rgba(13, 14, 16, 0.6);
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
 }
 
 .corner-tag.bottom-right {

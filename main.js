@@ -1,17 +1,18 @@
 // ==========================================
-// ATELIER MONOCHROME - Interactive Engine (Defensive & Robust)
+// ATELIER MONOCHROME - Complex Systems Dynamics Engine
+// Nonlinear Systems, Chaos Theory & Strange Attractors
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    try { initCustomCursor(); } catch (e) { console.warn('Cursor init warning:', e); }
-    try { initThemeManager(); } catch (e) { console.warn('Theme init warning:', e); }
-    try { initLiveClock(); } catch (e) { console.warn('Clock init warning:', e); }
-    try { initHeroCanvas(); } catch (e) { console.warn('Hero canvas init warning:', e); }
-    try { initStudioCanvas(); } catch (e) { console.warn('Studio canvas init warning:', e); }
+    try { initCustomCursor(); } catch (e) { console.warn('Cursor error:', e); }
+    try { initThemeManager(); } catch (e) { console.warn('Theme error:', e); }
+    try { initLiveClock(); } catch (e) { console.warn('Clock error:', e); }
+    try { initHeroCanvas(); } catch (e) { console.warn('Hero canvas error:', e); }
+    try { initStudioCanvas(); } catch (e) { console.warn('Studio canvas error:', e); }
 });
 
 // ------------------------------------------
-// 1. Custom Cursor Follower
+// 1. Custom Cursor
 // ------------------------------------------
 function initCustomCursor() {
     const dot = document.getElementById('cursor-dot');
@@ -48,7 +49,7 @@ function initCustomCursor() {
 }
 
 // ------------------------------------------
-// 2. Theme Manager (Dark / Light)
+// 2. Theme Manager
 // ------------------------------------------
 function initThemeManager() {
     const themeBtn = document.getElementById('theme-toggle');
@@ -70,17 +71,13 @@ function initThemeManager() {
 
     function setTheme(theme) {
         htmlElement.setAttribute('data-theme', theme);
-        try {
-            localStorage.setItem('atelier-theme', theme);
-        } catch (e) {
-            // クッキー制限やプライベートモード対策
-        }
+        try { localStorage.setItem('atelier-theme', theme); } catch (e) {}
         window.dispatchEvent(new CustomEvent('themeChange', { detail: { theme } }));
     }
 }
 
 // ------------------------------------------
-// 3. Live Clock in Header
+// 3. Live JST Clock
 // ------------------------------------------
 function initLiveClock() {
     const clockEl = document.getElementById('live-clock');
@@ -101,7 +98,7 @@ function initLiveClock() {
 }
 
 // ------------------------------------------
-// 4. Hero Background Canvas
+// 4. Hero Section: 3D Lorenz Attractor Simulation
 // ------------------------------------------
 function initHeroCanvas() {
     const canvas = document.getElementById('hero-canvas');
@@ -111,63 +108,132 @@ function initHeroCanvas() {
     if (!ctx) return;
 
     let width = 0, height = 0;
-    let mouseX = 0, mouseY = 0;
+    let angleX = 0.5, angleY = 0.5;
+    let isDragging = false;
+    let lastMouseX = 0, lastMouseY = 0;
+
+    const container = canvas.parentElement;
 
     function resize() {
-        width = canvas.width = canvas.offsetWidth || 300;
-        height = canvas.height = canvas.offsetHeight || 150;
+        width = canvas.width = container ? container.offsetWidth : 800;
+        height = canvas.height = container ? container.offsetHeight : 320;
     }
     resize();
     window.addEventListener('resize', resize);
 
-    canvas.addEventListener('mousemove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        mouseX = e.clientX - rect.left;
-        mouseY = e.clientY - rect.top;
-    });
+    if (container) {
+        container.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
 
-    let step = 0;
+        window.addEventListener('mouseup', () => isDragging = false);
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - lastMouseX;
+            const dy = e.clientY - lastMouseY;
+            angleY += dx * 0.005;
+            angleX += dy * 0.005;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+    }
+
+    // Lorenz Attractor Parameters
+    const sigma = 10;
+    const rho = 28;
+    const beta = 8 / 3;
+
+    let x = 0.1, y = 0, z = 0;
+    const points = [];
+    const maxPoints = 1200;
+
     function render() {
-        if (width === 0 || height === 0) {
+        if (!width || !height) {
             requestAnimationFrame(render);
             return;
+        }
+
+        // Compute Lorenz Differential Equations
+        const dt = 0.008;
+        const dx = sigma * (y - x) * dt;
+        const dy = (x * (rho - z) - y) * dt;
+        const dz = (x * y - beta * z) * dt;
+
+        x += dx;
+        y += dy;
+        z += dz;
+
+        points.push({ x, y, z });
+        if (points.length > maxPoints) points.shift();
+
+        // Slow auto rotation when not dragging
+        if (!isDragging) {
+            angleY += 0.003;
         }
 
         ctx.clearRect(0, 0, width, height);
 
         const theme = document.documentElement.getAttribute('data-theme');
-        const lineColor = theme === 'dark' ? 'rgba(212, 163, 115, 0.15)' : 'rgba(184, 92, 55, 0.12)';
-        const accentColor = theme === 'dark' ? 'rgba(212, 163, 115, 0.4)' : 'rgba(184, 92, 55, 0.35)';
+        const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
 
-        step += 0.008;
+        ctx.lineWidth = 1.2;
 
-        const cols = 24;
-        const rows = 6;
-        const cellW = width / cols;
-        const cellH = height / rows;
+        const scale = Math.min(width, height) / 65;
+        const cx = width / 2;
+        const cy = height / 2 + 10;
 
-        for (let i = 0; i <= cols; i++) {
-            for (let j = 0; j <= rows; j++) {
-                const x = i * cellW;
-                const y = j * cellH;
+        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
 
-                const dist = Math.hypot(mouseX - x, mouseY - y);
-                const offset = Math.sin(step + dist * 0.01) * 8;
+        ctx.beginPath();
+        for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            const pz = p.z - 25; // center around attractor balance point
 
-                ctx.beginPath();
-                ctx.arc(x, y + offset, dist < 120 ? 3 : 1.5, 0, Math.PI * 2);
-                ctx.fillStyle = dist < 120 ? accentColor : lineColor;
-                ctx.fill();
+            // 3D Rotation
+            const rx1 = p.x * cosY + pz * sinY;
+            const ry1 = p.y;
+            const rz1 = -p.x * sinY + pz * cosY;
 
-                if (i < cols && j < rows) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, y + offset);
-                    ctx.lineTo(x + cellW, y + cellH + Math.sin(step + (i + 1) * 0.3) * 8);
-                    ctx.strokeStyle = lineColor;
-                    ctx.lineWidth = 0.5;
-                    ctx.stroke();
-                }
+            const rx2 = rx1;
+            const ry2 = ry1 * cosX - rz1 * sinX;
+
+            const screenX = cx + rx2 * scale;
+            const screenY = cy + ry2 * scale;
+
+            if (i === 0) {
+                ctx.moveTo(screenX, screenY);
+            } else {
+                ctx.lineTo(screenX, screenY);
             }
+        }
+
+        const alpha = theme === 'dark' ? 0.75 : 0.85;
+        ctx.strokeStyle = primaryColor;
+        ctx.globalAlpha = alpha;
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        // Head glowing particle
+        if (points.length > 0) {
+            const lastP = points[points.length - 1];
+            const pz = lastP.z - 25;
+            const rx1 = lastP.x * cosY + pz * sinY;
+            const ry1 = lastP.y;
+            const rz1 = -lastP.x * sinY + pz * cosY;
+            const rx2 = rx1;
+            const ry2 = ry1 * cosX - rz1 * sinX;
+
+            const headX = cx + rx2 * scale;
+            const headY = cy + ry2 * scale;
+
+            ctx.beginPath();
+            ctx.arc(headX, headY, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = primaryColor;
+            ctx.fill();
         }
 
         requestAnimationFrame(render);
@@ -176,7 +242,8 @@ function initHeroCanvas() {
 }
 
 // ------------------------------------------
-// 5. Studio Interactive Canvas
+// 5. Complex Systems Laboratory Studio
+// (Lorenz, Clifford, Thomas Attractors)
 // ------------------------------------------
 function initStudioCanvas() {
     const canvas = document.getElementById('studio-canvas');
@@ -185,100 +252,128 @@ function initStudioCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const densityInput = document.getElementById('param-density');
     const speedInput = document.getElementById('param-speed');
-    const valDensity = document.getElementById('val-density');
+    const trailInput = document.getElementById('param-trail');
     const valSpeed = document.getElementById('val-speed');
+    const valTrail = document.getElementById('val-trail');
     const fpsCounter = document.getElementById('fps-counter');
-    const resIndicator = document.getElementById('res-indicator');
+    const iterIndicator = document.getElementById('iter-indicator');
+    const formulaDisplay = document.getElementById('formula-display');
+    const modelTag = document.getElementById('model-tag');
     const mouseCoordsEl = document.getElementById('mouse-coords');
     const resetBtn = document.getElementById('btn-reset-studio');
     const modeButtons = document.querySelectorAll('.mode-btn');
 
     let width = 0, height = 0;
-    let particleCount = densityInput ? parseInt(densityInput.value, 10) : 120;
-    let speedMult = speedInput ? parseFloat(speedInput.value) : 1.0;
-    let currentMode = 'grid';
-    let mouseX = 0, mouseY = 0;
+    let dt = speedInput ? parseFloat(speedInput.value) : 0.010;
+    let maxTrail = trailInput ? parseInt(trailInput.value, 10) : 800;
+    let currentMode = 'lorenz';
+    let iterations = 0;
+
+    let rotX = 0.4, rotY = 0.8;
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
 
     function resize() {
         const parent = canvas.parentElement;
         if (!parent) return;
         const rect = parent.getBoundingClientRect();
         width = canvas.width = rect.width || 600;
-        height = canvas.height = rect.height || 400;
-        if (resIndicator) resIndicator.textContent = `${Math.round(width)}x${Math.round(height)}`;
+        height = canvas.height = rect.height || 500;
     }
     resize();
     window.addEventListener('resize', resize);
 
     if (canvas.parentElement) {
-        canvas.parentElement.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            mouseX = e.clientX - rect.left;
-            mouseY = e.clientY - rect.top;
-            if (mouseCoordsEl) {
-                mouseCoordsEl.textContent = `X: ${Math.round(mouseX).toString().padStart(3, '0')} | Y: ${Math.round(mouseY).toString().padStart(3, '0')}`;
-            }
+        canvas.parentElement.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
         });
-    }
 
-    if (densityInput) {
-        densityInput.addEventListener('input', (e) => {
-            particleCount = parseInt(e.target.value, 10);
-            if (valDensity) valDensity.textContent = particleCount;
-            createParticles();
+        window.addEventListener('mouseup', () => isDragging = false);
+
+        canvas.parentElement.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const dx = e.clientX - lastX;
+                const dy = e.clientY - lastY;
+                rotY += dx * 0.006;
+                rotX += dy * 0.006;
+                lastX = e.clientX;
+                lastY = e.clientY;
+            }
+            if (mouseCoordsEl) {
+                mouseCoordsEl.textContent = isDragging ? 'ROTATING PHASE SPACE' : 'DRAG TO ROTATE 3D';
+            }
         });
     }
 
     if (speedInput) {
         speedInput.addEventListener('input', (e) => {
-            speedMult = parseFloat(e.target.value);
-            if (valSpeed) valSpeed.textContent = speedMult.toFixed(1);
+            dt = parseFloat(e.target.value);
+            if (valSpeed) valSpeed.textContent = dt.toFixed(3);
         });
     }
 
-    if (modeButtons.length > 0) {
-        modeButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                modeButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentMode = btn.getAttribute('data-mode') || 'grid';
-            });
+    if (trailInput) {
+        trailInput.addEventListener('input', (e) => {
+            maxTrail = parseInt(e.target.value, 10);
+            if (valTrail) valTrail.textContent = maxTrail;
         });
     }
+
+    const modeFormulas = {
+        lorenz: `dx/dt = σ(y - x)<br>dy/dt = x(ρ - z) - y<br>dz/dt = xy - βz`,
+        clifford: `x_{n+1} = sin(a y_n) + c cos(a x_n)<br>y_{n+1} = sin(b x_n) + d cos(b y_n)<br>(a=-1.4, b=1.6, c=1.0, d=0.7)`,
+        thomas: `dx/dt = sin(y) - b x<br>dy/dt = sin(z) - b y<br>dz/dt = sin(x) - b z<br>(b = 0.20815)`
+    };
+
+    const modeTitles = {
+        lorenz: '+ LORENZ STRANGE ATTRACTOR (3D PHASE SPACE)',
+        clifford: '+ CLIFFORD MAP ATTRACTOR (DISCRETE CHAOS)',
+        thomas: '+ THOMAS CYCLIC ATTRACTOR (3D CHAOTIC FLOW)'
+    };
+
+    modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentMode = btn.getAttribute('data-mode') || 'lorenz';
+            if (formulaDisplay) formulaDisplay.innerHTML = modeFormulas[currentMode] || '';
+            if (modelTag) modelTag.textContent = modeTitles[currentMode] || '';
+            resetState();
+        });
+    });
+
+    // Model States
+    let state = { x: 0.1, y: 0.0, z: 0.0 };
+    let points = [];
+
+    function resetState() {
+        iterations = 0;
+        points = [];
+        if (currentMode === 'lorenz') {
+            state = { x: 0.1, y: 0.0, z: 0.0 };
+        } else if (currentMode === 'clifford') {
+            state = { x: 0.1, y: 0.1, z: 0 };
+        } else if (currentMode === 'thomas') {
+            state = { x: 1.1, y: 0.0, z: 0.0 };
+        }
+    }
+    resetState();
 
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
-            if (densityInput) densityInput.value = 120;
-            if (speedInput) speedInput.value = 1.0;
-            particleCount = 120;
-            speedMult = 1.0;
-            if (valDensity) valDensity.textContent = '120';
-            if (valSpeed) valSpeed.textContent = '1.0';
-            currentMode = 'grid';
-            modeButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'grid'));
-            createParticles();
+            // Add random perturbation to initial state
+            state.x += (Math.random() - 0.5) * 0.5;
+            state.y += (Math.random() - 0.5) * 0.5;
+            state.z += (Math.random() - 0.5) * 0.5;
+            points = [];
+            iterations = 0;
         });
     }
 
-    let particles = [];
-    function createParticles() {
-        particles = [];
-        const count = width > 0 ? particleCount : 50;
-        for (let i = 0; i < count; i++) {
-            particles.push({
-                x: Math.random() * (width || 600),
-                y: Math.random() * (height || 400),
-                vx: (Math.random() - 0.5) * 1.5,
-                vy: (Math.random() - 0.5) * 1.5,
-                size: Math.random() * 2 + 1,
-                angle: Math.random() * Math.PI * 2
-            });
-        }
-    }
-    createParticles();
-
+    // FPS Loop
     let lastTime = performance.now();
     let frameCount = 0;
 
@@ -290,55 +385,106 @@ function initStudioCanvas() {
             lastTime = currentTime;
         }
 
+        if (width === 0 || height === 0) {
+            requestAnimationFrame(render);
+            return;
+        }
+
         ctx.clearRect(0, 0, width, height);
 
         const theme = document.documentElement.getAttribute('data-theme');
         const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
-        const lineStroke = theme === 'dark' ? 'rgba(212, 163, 115, 0.12)' : 'rgba(184, 92, 55, 0.1)';
 
-        particles.forEach((p, idx) => {
-            if (currentMode === 'grid') {
-                p.x += p.vx * speedMult;
-                p.y += p.vy * speedMult;
-                if (p.x < 0 || p.x > width) p.vx *= -1;
-                if (p.y < 0 || p.y > height) p.vy *= -1;
+        // Step Mathematics
+        const stepsPerFrame = currentMode === 'clifford' ? 12 : 4;
 
-                for (let j = idx + 1; j < particles.length; j++) {
-                    const p2 = particles[j];
-                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-                    if (dist < 90) {
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.strokeStyle = lineStroke;
-                        ctx.lineWidth = 1 - dist / 90;
-                        ctx.stroke();
-                    }
-                }
-            } else if (currentMode === 'wave') {
-                p.angle += 0.02 * speedMult;
-                p.x += Math.cos(p.angle) * 1.2 * speedMult;
-                p.y += Math.sin(p.angle + idx) * 0.8 * speedMult;
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
-            } else if (currentMode === 'vortex') {
-                const dx = mouseX - p.x;
-                const dy = mouseY - p.y;
-                const dist = Math.hypot(dx, dy);
-                const angle = Math.atan2(dy, dx) + Math.PI / 2;
+        for (let s = 0; s < stepsPerFrame; s++) {
+            iterations++;
 
-                p.x += Math.cos(angle) * (150 / (dist + 30)) * 2 * speedMult;
-                p.y += Math.sin(angle) * (150 / (dist + 30)) * 2 * speedMult;
+            if (currentMode === 'lorenz') {
+                const sigma = 10, rho = 28, beta = 8 / 3;
+                const dx = sigma * (state.y - state.x) * dt;
+                const dy = (state.x * (rho - state.z) - state.y) * dt;
+                const dz = (state.x * state.y - beta * state.z) * dt;
+                state.x += dx;
+                state.y += dy;
+                state.z += dz;
+                points.push({ x: state.x, y: state.y, z: state.z });
+            } else if (currentMode === 'clifford') {
+                const a = -1.4, b = 1.6, c = 1.0, d = 0.7;
+                const nx = Math.sin(a * state.y) + c * Math.cos(a * state.x);
+                const ny = Math.sin(b * state.x) + d * Math.cos(b * state.y);
+                state.x = nx;
+                state.y = ny;
+                points.push({ x: state.x * 12, y: state.y * 12, z: 0 });
+            } else if (currentMode === 'thomas') {
+                const b = 0.20815;
+                const dx = (Math.sin(state.y) - b * state.x) * dt * 2.5;
+                const dy = (Math.sin(state.z) - b * state.y) * dt * 2.5;
+                const dz = (Math.sin(state.x) - b * state.z) * dt * 2.5;
+                state.x += dx;
+                state.y += dy;
+                state.z += dz;
+                points.push({ x: state.x * 6, y: state.y * 6, z: state.z * 6 });
             }
+        }
 
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = primaryColor;
-            ctx.fill();
-        });
+        while (points.length > maxTrail) {
+            points.shift();
+        }
 
+        if (iterIndicator) iterIndicator.textContent = iterations.toLocaleString();
+
+        if (!isDragging) {
+            rotY += 0.002;
+        }
+
+        // Render Geometry Points / Curves
+        const cx = width / 2;
+        const cy = height / 2;
+        const scale = Math.min(width, height) / (currentMode === 'lorenz' ? 60 : 35);
+
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+        ctx.beginPath();
+        for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            const pz = currentMode === 'lorenz' ? p.z - 25 : p.z;
+
+            // 3D Projection Matrix
+            const rx1 = p.x * cosY + pz * sinY;
+            const ry1 = p.y;
+            const rz1 = -p.x * sinY + pz * cosY;
+
+            const rx2 = rx1;
+            const ry2 = ry1 * cosX - rz1 * sinX;
+
+            const screenX = cx + rx2 * scale;
+            const screenY = cy + ry2 * scale;
+
+            if (currentMode === 'clifford') {
+                // Clifford density dots
+                ctx.fillStyle = primaryColor;
+                ctx.globalAlpha = 0.35;
+                ctx.fillRect(screenX, screenY, 1.2, 1.2);
+            } else {
+                if (i === 0) {
+                    ctx.moveTo(screenX, screenY);
+                } else {
+                    ctx.lineTo(screenX, screenY);
+                }
+            }
+        }
+
+        if (currentMode !== 'clifford') {
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 1.0;
+            ctx.globalAlpha = theme === 'dark' ? 0.7 : 0.85;
+            ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1.0;
         requestAnimationFrame(render);
     }
     requestAnimationFrame(render);

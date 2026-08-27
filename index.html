@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATELIER MONOCHROME — Digital Craftsmanship</title>
-    <meta name="description" content="機能美とエディトリアルタイポグラフィが交差する、次世代のデジタルクラフト体験。">
+    <title>ATELIER MONOCHROME — Complex Systems Dynamics</title>
+    <meta name="description" content="複雑系解析論・非線形動力学・ストレンジアトラクタを可視化するデジタル・クラフトワークスペース。">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,9 +40,9 @@
             </div>
 
             <nav class="main-nav">
-                <a href="#hero" class="nav-item"><span class="nav-num">01</span> Manifest</a>
-                <a href="#interactive" class="nav-item"><span class="nav-num">02</span> Canvas Studio</a>
-                <a href="#craft" class="nav-item"><span class="nav-num">03</span> Works</a>
+                <a href="#hero" class="nav-item"><span class="nav-num">01</span> Dynamics</a>
+                <a href="#interactive" class="nav-item"><span class="nav-num">02</span> Chaos Lab</a>
+                <a href="#craft" class="nav-item"><span class="nav-num">03</span> Theory</a>
             </nav>
 
             <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
@@ -58,68 +58,78 @@
         <section id="hero" class="hero-section">
             <div class="hero-container">
                 <div class="hero-meta">
-                    <span class="meta-tag">VOL. 04 / EDITION 2026</span>
-                    <span class="meta-tag">CRAFT & LOGIC</span>
+                    <span class="meta-tag">NONLINEAR DYNAMICS & CHAOS</span>
+                    <span class="meta-tag">VOL. 05 / 2026</span>
                 </div>
 
                 <h1 class="hero-heading">
-                    <span class="block-line">Sculpting Digital</span>
-                    <span class="block-line serif-italic">Poetry in Code.</span>
+                    <span class="block-line">Complex Systems</span>
+                    <span class="block-line serif-italic">& Strange Attractors.</span>
                 </h1>
 
                 <p class="hero-lead">
-                    定型化されたWebテンプレートを脱却し、独自の幾何学、インタラクション、そして深みのあるタイポグラフィで構築されるデジタル・クラフトワークスペース。
+                    非線形方程式が生み出す決定論的カオス、相空間の幾何学構造、そして秩序とカオスの境界線。複雑系解析論の美しい数理空間を可視化するインタラクティブ・キャンバス。
                 </p>
 
                 <div class="hero-actions">
                     <a href="#interactive" class="btn-primary">
-                        <span class="btn-text">Studio を体験する</span>
+                        <span class="btn-text">カオス・シミュレーターを実行</span>
                         <span class="btn-arrow">→</span>
                     </a>
                     <a href="#craft" class="btn-secondary">
-                        <span class="btn-text">作品アーカイブ</span>
+                        <span class="btn-text">数理モデル解説</span>
                     </a>
                 </div>
             </div>
 
-            <!-- インタラクティブ背景キャンバス -->
+            <!-- インタラクティブ背景キャンバス (ローレンツ・アトラクタ / 3D カオス) -->
             <div class="hero-canvas-container">
                 <canvas id="hero-canvas"></canvas>
                 <div class="canvas-hint">
-                    <span class="hint-icon">⊹</span> マウスを動かすと幾何学パターンがインタラクティブに変容します
+                    <span class="hint-icon">⊹</span> LORENZ ATTRACTOR: ドラッグで3D視点をダイナミックに回転できます
                 </div>
             </div>
         </section>
 
-        <!-- インタラクティブ・スタジオ・セクション -->
+        <!-- インタラクティブ・スタジオ・セクション (複雑系解析ラボ) -->
         <section id="interactive" class="studio-section">
             <div class="section-header">
                 <div class="section-label">
                     <span class="label-num">02</span>
-                    <span class="label-title">INTERACTIVE CANVAS STUDIO</span>
+                    <span class="label-title">COMPLEX SYSTEMS LABORATORY</span>
                 </div>
-                <h2 class="section-heading">パラメトリック・グラフィック生成器</h2>
+                <h2 class="section-heading">非線形カオス・アトラクタ発生器</h2>
             </div>
 
             <div class="studio-grid">
                 <!-- 制御パネル -->
                 <div class="studio-controls">
                     <div class="control-group">
-                        <label for="param-density">パーティクル密度: <span id="val-density">120</span></label>
-                        <input type="range" id="param-density" min="30" max="250" value="120" class="custom-range">
+                        <label for="param-speed">演算ステップ速度 dt: <span id="val-speed">0.010</span></label>
+                        <input type="range" id="param-speed" min="0.002" max="0.030" step="0.001" value="0.010" class="custom-range">
                     </div>
 
                     <div class="control-group">
-                        <label for="param-speed">回転スピード: <span id="val-speed">1.0</span>x</label>
-                        <input type="range" id="param-speed" min="0.1" max="3.0" step="0.1" value="1.0" class="custom-range">
+                        <label for="param-trail">軌跡残像の長さ (Trail): <span id="val-trail">800</span> pt</label>
+                        <input type="range" id="param-trail" min="200" max="3000" step="100" value="800" class="custom-range">
                     </div>
 
                     <div class="control-group">
-                        <label for="param-mode">描画モード</label>
+                        <label>アトラクタモデル選択</label>
                         <div class="mode-buttons">
-                            <button class="mode-btn active" data-mode="grid">GRID</button>
-                            <button class="mode-btn" data-mode="wave">WAVE</button>
-                            <button class="mode-btn" data-mode="vortex">VORTEX</button>
+                            <button class="mode-btn active" data-mode="lorenz">LORENZ</button>
+                            <button class="mode-btn" data-mode="clifford">CLIFFORD</button>
+                            <button class="mode-btn" data-mode="thomas">THOMAS</button>
+                        </div>
+                    </div>
+
+                    <!-- 数式ディスプレイ -->
+                    <div class="formula-box">
+                        <span class="formula-title">SYSTEM EQUATIONS:</span>
+                        <div class="formula-code" id="formula-display">
+                            dx/dt = σ(y - x)<br>
+                            dy/dt = x(ρ - z) - y<br>
+                            dz/dt = xy - βz
                         </div>
                     </div>
 
@@ -129,63 +139,63 @@
                             <span class="stat-value" id="fps-counter">60</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-title">CANVAS RES</span>
-                            <span class="stat-value" id="res-indicator">1080p</span>
+                            <span class="stat-title">ITERATIONS</span>
+                            <span class="stat-value" id="iter-indicator">0</span>
                         </div>
                     </div>
 
-                    <button id="btn-reset-studio" class="btn-reset">設定をリセット</button>
+                    <button id="btn-reset-studio" class="btn-reset">初期条件を摂動（リセット）</button>
                 </div>
 
                 <!-- リアルタイムキャンバスビュー -->
                 <div class="studio-viewport">
                     <canvas id="studio-canvas"></canvas>
                     <div class="viewport-overlay">
-                        <span class="corner-tag top-left">+ LIVE PARAMETRIC FEED</span>
-                        <span class="corner-tag bottom-right" id="mouse-coords">X: 000 | Y: 000</span>
+                        <span class="corner-tag top-left" id="model-tag">+ LORENZ STRANGE ATTRACTOR PHASE SPACE</span>
+                        <span class="corner-tag bottom-right" id="mouse-coords">3D ROTATION MODE</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 作品 / コンセプト アーカイブ -->
+        <!-- 数理モデル解説 -->
         <section id="craft" class="craft-section">
             <div class="section-header">
                 <div class="section-label">
                     <span class="label-num">03</span>
-                    <span class="label-title">DESIGN PHILOSOPHY & CRAFT</span>
+                    <span class="label-title">THEORETICAL FOUNDATION</span>
                 </div>
-                <h2 class="section-heading">構造と表現のコア・コンセプト</h2>
+                <h2 class="section-heading">複雑系動力学の3つの幾何学</h2>
             </div>
 
             <div class="craft-grid">
                 <article class="craft-card">
-                    <div class="card-num">01 / ARCHITECTURE</div>
-                    <h3 class="card-title">構造的グリッドと空間</h3>
-                    <p class="card-desc">無駄な装飾を削ぎ落とし、1pxのラインと均等なパディングが生む余白の美学。情報と視覚が調和する構造体。</p>
+                    <div class="card-num">01 / LORENZ SYSTEM</div>
+                    <h3 class="card-title">ローレンツ・ストレンジアトラクタ</h3>
+                    <p class="card-desc">気象学者エドワード・ローレンツが発見した熱対流モデル。3次元相空間において軌道が周期性を持たず無限に引き伸ばされ折りたたまれる「バタフライ効果」の原点。</p>
                     <div class="card-footer">
-                        <span class="tag">Typography</span>
-                        <span class="tag">Grid Layout</span>
+                        <span class="tag">Deterministic Chaos</span>
+                        <span class="tag">Fractal Dimension</span>
                     </div>
                 </article>
 
                 <article class="craft-card">
-                    <div class="card-num">02 / KINETICS</div>
-                    <h3 class="card-title">流動するインタラクション</h3>
-                    <p class="card-desc">ユーザーの視線とカーソルの軌跡に呼応するスムーズな幾何学モジュール。触れるたびに新たな表情を覗かせる。</p>
+                    <div class="card-num">02 / CLIFFORD ATTRACTOR</div>
+                    <h3 class="card-title">クリフォード離散カオス写像</h3>
+                    <p class="card-desc">三角関数を用いた2次元非線形差分方程式。パラメータの僅かな相違により、銀河の脈動や高次元の折りたたみを思わせる高密度な密度分布像を描き出します。</p>
                     <div class="card-footer">
-                        <span class="tag">HTML5 Canvas</span>
-                        <span class="tag">WebGL-like Math</span>
+                        <span class="tag">Discrete Map</span>
+                        <span class="tag">Phase Space Density</span>
                     </div>
                 </article>
 
                 <article class="craft-card">
-                    <div class="card-num">03 / TONALITY</div>
-                    <h3 class="card-title">深く温かみのあるトーン</h3>
-                    <p class="card-desc">単なる完全ブラックではなく、チャコールグレーとウォームサンドが織りなすエディトリアルなカラーパレット。</p>
+                    <div class="card-num">03 / THOMAS ATTRACTOR</div>
+                    <h3 class="card-title">トーマス輪状カオス系</h3>
+                    <p class="card-desc">正弦関数減衰項を持つ3次元自律系。周期軌道からカオスへと遷移する分岐現象と、相空間を美しく絡み合う無限のパイプ状軌道を形成します。</p>
                     <div class="card-footer">
-                        <span class="tag">Dual Palette</span>
-                        <span class="tag">Minimal UX</span>
+                        <span class="tag">Symmetric Chaos</span>
+                        <span class="tag">Bifurcation Theory</span>
                     </div>
                 </article>
             </div>
@@ -198,7 +208,7 @@
                 <span class="brand-symbol">◈</span>
                 <span class="brand-name">ATELIER MONOCHROME</span>
             </div>
-            <p class="footer-copy">&copy; 2026 ATELIER MONO. Crafted with Pure HTML, CSS & Vanilla JavaScript.</p>
+            <p class="footer-copy">&copy; 2026 ATELIER MONO. Nonlinear Dynamics & Complex Systems Simulation.</p>
         </div>
     </footer>
 
