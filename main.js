@@ -1,6 +1,6 @@
 // ==========================================
-// SYNERGY LAB - Groupwork Dynamics Engine
-// Fullscreen Background Dynamics & Interaction
+// SYNERGY LAB - Groupwork Dynamics & Graph Engine
+// Fullscreen Background Dynamics + Interactive Performance Analytics
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { initThemeManager(); } catch (e) { console.warn('Theme error:', e); }
     try { initLiveClock(); } catch (e) { console.warn('Clock error:', e); }
     try { initBackgroundCanvas(); } catch (e) { console.warn('Background canvas error:', e); }
+    try { initGraphCanvas(); } catch (e) { console.warn('Graph canvas error:', e); }
 });
 
 // ------------------------------------------
@@ -40,7 +41,7 @@ function initCustomCursor() {
     }
     animateCursor();
 
-    const hoverables = document.querySelectorAll('a, button, input, .lesson-card, .reflection-item');
+    const hoverables = document.querySelectorAll('a, button, input, .lesson-card, .reflection-item, .studio-graph-card, .author-card');
     hoverables.forEach(el => {
         el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
         el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
@@ -96,6 +97,13 @@ function initLiveClock() {
     setInterval(updateTime, 1000);
 }
 
+// Shared State for Dynamics & Graph
+const globalState = {
+    diversity: 4,
+    synergy: 0.8,
+    mode: 'synergy'
+};
+
 // ------------------------------------------
 // 4. Fullscreen Background Dynamics Engine
 // ------------------------------------------
@@ -111,7 +119,6 @@ function initBackgroundCanvas() {
     const valDiversity = document.getElementById('val-diversity');
     const valSynergy = document.getElementById('val-synergy');
     const statEntropy = document.getElementById('stat-entropy');
-    const statNodes = document.getElementById('stat-nodes');
     const resetBtn = document.getElementById('btn-reset-studio');
     const modeButtons = document.querySelectorAll('.mode-btn');
 
@@ -119,16 +126,11 @@ function initBackgroundCanvas() {
     let mouseX = window.innerWidth / 2;
     let mouseY = window.innerHeight / 2;
 
-    let diversityVal = diversityInput ? parseInt(diversityInput.value, 10) : 4;
-    let synergyMult = synergyInput ? parseFloat(synergyInput.value) : 0.8;
-    let currentMode = 'synergy';
-
     function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
         createNodes();
     }
-
     window.addEventListener('resize', resize);
 
     window.addEventListener('mousemove', (e) => {
@@ -136,20 +138,21 @@ function initBackgroundCanvas() {
         mouseY = e.clientY;
     });
 
-    // Controls
     if (diversityInput) {
         diversityInput.addEventListener('input', (e) => {
-            diversityVal = parseInt(e.target.value, 10);
+            globalState.diversity = parseInt(e.target.value, 10);
             const labels = ['Low', 'Moderate', 'Balanced', 'High', 'Maximum'];
-            if (valDiversity) valDiversity.textContent = labels[diversityVal - 1] || 'Balanced';
+            if (valDiversity) valDiversity.textContent = labels[globalState.diversity - 1] || 'Balanced';
             createNodes();
+            window.dispatchEvent(new Event('paramChange'));
         });
     }
 
     if (synergyInput) {
         synergyInput.addEventListener('input', (e) => {
-            synergyMult = parseFloat(e.target.value);
-            if (valSynergy) valSynergy.textContent = synergyMult.toFixed(1);
+            globalState.synergy = parseFloat(e.target.value);
+            if (valSynergy) valSynergy.textContent = globalState.synergy.toFixed(1);
+            window.dispatchEvent(new Event('paramChange'));
         });
     }
 
@@ -157,10 +160,11 @@ function initBackgroundCanvas() {
         btn.addEventListener('click', () => {
             modeButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            currentMode = btn.getAttribute('data-mode') || 'synergy';
+            globalState.mode = btn.getAttribute('data-mode') || 'synergy';
             if (statEntropy) {
-                statEntropy.textContent = currentMode === 'chaos' ? 'HIGH (CHAOS)' : (currentMode === 'harmony' ? 'HARMONIC' : 'BALANCED');
+                statEntropy.textContent = globalState.mode === 'chaos' ? 'CHAOS (HIGH)' : (globalState.mode === 'harmony' ? 'HARMONIC' : 'OPTIMAL');
             }
+            window.dispatchEvent(new Event('paramChange'));
         });
     });
 
@@ -168,53 +172,49 @@ function initBackgroundCanvas() {
         resetBtn.addEventListener('click', () => {
             if (diversityInput) diversityInput.value = 4;
             if (synergyInput) synergyInput.value = 0.8;
-            diversityVal = 4;
-            synergyMult = 0.8;
-            currentMode = 'synergy';
+            globalState.diversity = 4;
+            globalState.synergy = 0.8;
+            globalState.mode = 'synergy';
             if (valDiversity) valDiversity.textContent = 'High';
             if (valSynergy) valSynergy.textContent = '0.8';
-            if (statEntropy) statEntropy.textContent = 'BALANCED';
+            if (statEntropy) statEntropy.textContent = 'OPTIMAL';
             modeButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'synergy'));
             createNodes();
+            window.dispatchEvent(new Event('paramChange'));
         });
     }
 
-    // Nodes (Team Members Dynamics Model)
     let nodes = [];
     function createNodes() {
         nodes = [];
         const count = Math.min(Math.floor((width * height) / 9000), 160);
-        if (statNodes) statNodes.textContent = count;
 
         for (let i = 0; i < count; i++) {
             nodes.push({
                 x: Math.random() * width,
                 y: Math.random() * height,
-                vx: (Math.random() - 0.5) * (1 + diversityVal * 0.4),
-                vy: (Math.random() - 0.5) * (1 + diversityVal * 0.4),
+                vx: (Math.random() - 0.5) * (1 + globalState.diversity * 0.4),
+                vy: (Math.random() - 0.5) * (1 + globalState.diversity * 0.4),
                 radius: Math.random() * 2.5 + 1.2,
-                phase: Math.random() * Math.PI * 2
             });
         }
     }
     resize();
 
-    // Attractor 3D Points for Chaos Mode
     let chaosState = { x: 0.1, y: 0.1, z: 0.1 };
     let chaosPoints = [];
-
     let step = 0;
+
     function render() {
-        step += 0.01 * synergyMult;
+        step += 0.01 * globalState.synergy;
         ctx.clearRect(0, 0, width, height);
 
         const theme = document.documentElement.getAttribute('data-theme');
         const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
         const strokeColor = theme === 'dark' ? 'rgba(212, 163, 115, ' : 'rgba(184, 92, 55, ';
 
-        if (currentMode === 'synergy') {
-            // Synergy Network Mode
-            const maxDist = 120 * synergyMult;
+        if (globalState.mode === 'synergy') {
+            const maxDist = 120 * globalState.synergy;
 
             nodes.forEach((n, idx) => {
                 n.x += n.vx;
@@ -223,14 +223,12 @@ function initBackgroundCanvas() {
                 if (n.x < 0 || n.x > width) n.vx *= -1;
                 if (n.y < 0 || n.y > height) n.vy *= -1;
 
-                // Mouse interaction attraction
                 const mDist = Math.hypot(mouseX - n.x, mouseY - n.y);
                 if (mDist < 160) {
                     n.x += (mouseX - n.x) * 0.01;
                     n.y += (mouseY - n.y) * 0.01;
                 }
 
-                // Connections
                 for (let j = idx + 1; j < nodes.length; j++) {
                     const n2 = nodes[j];
                     const dist = Math.hypot(n.x - n2.x, n.y - n2.y);
@@ -250,10 +248,9 @@ function initBackgroundCanvas() {
                 ctx.fillStyle = primaryColor;
                 ctx.fill();
             });
-        } else if (currentMode === 'chaos') {
-            // Chaos Attractor Mode (Lorenz Dynamics)
+        } else if (globalState.mode === 'chaos') {
             const sigma = 10, rho = 28, beta = 8 / 3;
-            const dt = 0.008 * synergyMult;
+            const dt = 0.008 * globalState.synergy;
 
             for (let k = 0; k < 3; k++) {
                 const dx = sigma * (chaosState.y - chaosState.x) * dt;
@@ -280,7 +277,6 @@ function initBackgroundCanvas() {
 
                 const rx = p.x * cosY + pz * sinY;
                 const ry = p.y;
-
                 const sx = cx + rx * scale;
                 const sy = cy + ry * scale;
 
@@ -290,8 +286,7 @@ function initBackgroundCanvas() {
             ctx.strokeStyle = `${strokeColor}0.35)`;
             ctx.lineWidth = 1.0;
             ctx.stroke();
-        } else if (currentMode === 'harmony') {
-            // Harmonic Wave Oscillators
+        } else if (globalState.mode === 'harmony') {
             const lines = 12;
             ctx.lineWidth = 1.2;
 
@@ -312,6 +307,172 @@ function initBackgroundCanvas() {
                 ctx.stroke();
             }
         }
+
+        requestAnimationFrame(render);
+    }
+    render();
+}
+
+// ------------------------------------------
+// 5. Teamwork Dynamics Analytics & Performance Graph
+// ------------------------------------------
+function initGraphCanvas() {
+    const canvas = document.getElementById('graph-canvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const statScore = document.getElementById('stat-score');
+    const statEntropy = document.getElementById('stat-entropy');
+    const graphBadge = document.getElementById('graph-badge');
+    const graphMeta = document.getElementById('graph-meta');
+
+    let width = 0, height = 0;
+
+    function resize() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        width = canvas.width = parent.offsetWidth;
+        height = canvas.height = parent.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function updateAnalytics() {
+        const synergy = globalState.synergy;
+        const diversity = globalState.diversity;
+
+        let score = Math.round(
+            100 * Math.exp(-Math.pow(synergy - 1.1, 2) / 0.5) * (0.6 + (diversity / 5) * 0.4)
+        );
+        if (globalState.mode === 'chaos') score = Math.max(35, score - 25);
+        if (globalState.mode === 'harmony') score = Math.min(95, score + 5);
+
+        if (statScore) statScore.textContent = `${score} / 100`;
+
+        let badgeText = '共創高パフォーマンス領域';
+        let entropyText = 'OPTIMAL';
+
+        if (synergy < 0.4) {
+            badgeText = '思考停止・対話不足領域 (Low Synergy)';
+            entropyText = 'STAGNANT';
+        } else if (synergy > 1.6) {
+            badgeText = '過度な衝突・発散領域 (High Friction)';
+            entropyText = 'HIGH FRICTION';
+        } else if (globalState.mode === 'chaos') {
+            badgeText = '混沌・混乱状態 (Chaotic State)';
+            entropyText = 'CHAOS';
+        }
+
+        if (graphBadge) graphBadge.textContent = badgeText;
+        if (statEntropy) statEntropy.textContent = entropyText;
+        if (graphMeta) graphMeta.textContent = `X: Synergy (${synergy.toFixed(1)}) | Y: Performance (${score}%)`;
+    }
+
+    window.addEventListener('paramChange', updateAnalytics);
+    updateAnalytics();
+
+    let step = 0;
+
+    function render() {
+        step += 0.03;
+        if (!width || !height) {
+            requestAnimationFrame(render);
+            return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const theme = document.documentElement.getAttribute('data-theme');
+        const primaryColor = theme === 'dark' ? '#d4a373' : '#b85c37';
+        const gridColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
+        const textColor = theme === 'dark' ? '#908d88' : '#6e6c67';
+
+        const padding = { top: 30, right: 30, bottom: 40, left: 50 };
+        const graphW = width - padding.left - padding.right;
+        const graphH = height - padding.top - padding.bottom;
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = gridColor;
+        ctx.fillStyle = textColor;
+        ctx.font = '10px "JetBrains Mono", monospace';
+
+        for (let i = 0; i <= 4; i++) {
+            const y = padding.top + (graphH / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, y);
+            ctx.lineTo(width - padding.right, y);
+            ctx.stroke();
+
+            const val = 100 - i * 25;
+            ctx.fillText(`${val}%`, padding.left - 35, y + 3);
+        }
+
+        for (let j = 0; j <= 4; j++) {
+            const x = padding.left + (graphW / 4) * j;
+            ctx.beginPath();
+            ctx.moveTo(x, padding.top);
+            ctx.lineTo(x, height - padding.bottom);
+            ctx.stroke();
+
+            const xVal = (j * 0.5).toFixed(1);
+            ctx.fillText(`Syn ${xVal}`, x - 15, height - padding.bottom + 20);
+        }
+
+        ctx.beginPath();
+        const pts = 60;
+
+        for (let k = 0; k <= pts; k++) {
+            const ratio = k / pts;
+            const synVal = ratio * 2.0;
+            const divVal = globalState.diversity;
+
+            let perf = Math.exp(-Math.pow(synVal - 1.1, 2) / 0.5) * (0.6 + (divVal / 5) * 0.4);
+            perf += Math.sin(step + ratio * Math.PI * 4) * 0.02;
+
+            const px = padding.left + ratio * graphW;
+            const py = height - padding.bottom - perf * graphH;
+
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+
+        ctx.strokeStyle = primaryColor;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+        gradient.addColorStop(0, theme === 'dark' ? 'rgba(212, 163, 115, 0.25)' : 'rgba(184, 92, 55, 0.25)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.lineTo(width - padding.right, height - padding.bottom);
+        ctx.lineTo(padding.left, height - padding.bottom);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        const activeRatio = Math.min(Math.max(globalState.synergy / 2.0, 0), 1);
+        const activeSyn = globalState.synergy;
+        const activeDiv = globalState.diversity;
+        let activePerf = Math.exp(-Math.pow(activeSyn - 1.1, 2) / 0.5) * (0.6 + (activeDiv / 5) * 0.4);
+        activePerf = Math.min(Math.max(activePerf, 0.05), 0.98);
+
+        const pointX = padding.left + activeRatio * graphW;
+        const pointY = height - padding.bottom - activePerf * graphH;
+
+        const pulseR = 6 + Math.sin(step * 3) * 2;
+        ctx.beginPath();
+        ctx.arc(pointX, pointY, pulseR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(82, 183, 136, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pointX, pointY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#52b788';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
         requestAnimationFrame(render);
     }

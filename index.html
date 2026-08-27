@@ -45,8 +45,9 @@
             <nav class="main-nav">
                 <a href="#hero" class="nav-item"><span class="nav-num">01</span> Manifest</a>
                 <a href="#lessons" class="nav-item"><span class="nav-num">02</span> 5 Lessons</a>
-                <a href="#interactive" class="nav-item"><span class="nav-num">03</span> Simulation</a>
-                <a href="#reflection" class="nav-item"><span class="nav-num">04</span> Reflection</a>
+                <a href="#interactive" class="nav-item"><span class="nav-num">03</span> Analytics</a>
+                <a href="#author" class="nav-item"><span class="nav-num">04</span> Author</a>
+                <a href="#reflection" class="nav-item"><span class="nav-num">05</span> Reflection</a>
             </nav>
 
             <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
@@ -80,8 +81,8 @@
                         <span class="btn-text">5つの教訓を読み解く</span>
                         <span class="btn-arrow">↓</span>
                     </a>
-                    <a href="#interactive" class="btn-secondary">
-                        <span class="btn-text">チーム相互作用のシミュレーション</span>
+                    <a href="#author" class="btn-secondary">
+                        <span class="btn-text">著者プロフィール</span>
                     </a>
                 </div>
             </div>
@@ -98,7 +99,6 @@
             </div>
 
             <div class="lessons-grid">
-                <!-- 教訓 1 -->
                 <article class="lesson-card">
                     <div class="card-header">
                         <span class="lesson-num">LESSON 01</span>
@@ -113,7 +113,6 @@
                     </div>
                 </article>
 
-                <!-- 教訓 2 -->
                 <article class="lesson-card">
                     <div class="card-header">
                         <span class="lesson-num">LESSON 02</span>
@@ -128,7 +127,6 @@
                     </div>
                 </article>
 
-                <!-- 教訓 3 -->
                 <article class="lesson-card">
                     <div class="card-header">
                         <span class="lesson-num">LESSON 03</span>
@@ -143,7 +141,6 @@
                     </div>
                 </article>
 
-                <!-- 教訓 4 -->
                 <article class="lesson-card">
                     <div class="card-header">
                         <span class="lesson-num">LESSON 04</span>
@@ -158,7 +155,6 @@
                     </div>
                 </article>
 
-                <!-- 教訓 5 -->
                 <article class="lesson-card wide-card">
                     <div class="card-header">
                         <span class="lesson-num">LESSON 05</span>
@@ -175,18 +171,18 @@
             </div>
         </section>
 
-        <!-- チームワーク相互作用シミュレーター -->
+        <!-- チームダイナミクス・背景パラメーター操作 ＆ グラフ表示 -->
         <section id="interactive" class="studio-section">
             <div class="section-header">
                 <div class="section-label">
                     <span class="label-num">03</span>
-                    <span class="label-title">INTERACTIVE DYNAMICS SIMULATOR</span>
+                    <span class="label-title">TEAMWORK DYNAMICS ANALYTICS & GRAPH</span>
                 </div>
-                <h2 class="section-heading">チームダイナミクス・背景パラメーター操作</h2>
+                <h2 class="section-heading">チームパラメータ操作 ＆ パフォーマンスグラフ</h2>
             </div>
 
             <div class="studio-grid">
-                <!-- 制御パネル -->
+                <!-- 制御スライダーパネル -->
                 <div class="studio-controls">
                     <div class="control-group">
                         <label for="param-diversity">メンバーの多様性 (Diversity): <span id="val-diversity">High</span></label>
@@ -194,7 +190,7 @@
                     </div>
 
                     <div class="control-group">
-                        <label for="param-synergy">相互作用・対話強度 (Synergy): <span id="val-synergy">0.8</span></label>
+                        <label for="param-synergy">相互対話・シナジー強度 (Synergy): <span id="val-synergy">0.8</span></label>
                         <input type="range" id="param-synergy" min="0.1" max="2.0" step="0.1" value="0.8" class="custom-range">
                     </div>
 
@@ -209,24 +205,74 @@
 
                     <div class="studio-stats">
                         <div class="stat-item">
-                            <span class="stat-title">SYSTEM ENTROPY</span>
-                            <span class="stat-value" id="stat-entropy">BALANCED</span>
+                            <span class="stat-title">PREDICTED SCORE</span>
+                            <span class="stat-value" id="stat-score">88 / 100</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-title">ACTIVE NODES</span>
-                            <span class="stat-value" id="stat-nodes">150</span>
+                            <span class="stat-title">TEAM STATE</span>
+                            <span class="stat-value" id="stat-entropy">OPTIMAL</span>
                         </div>
                     </div>
 
-                    <button id="btn-reset-studio" class="btn-reset">チームのエネルギーをリセット</button>
+                    <button id="btn-reset-studio" class="btn-reset">パラメーターを標準に戻す</button>
                 </div>
 
-                <div class="studio-info-box">
-                    <h3 class="info-title">💡 背景アニメーションとグループワークの連動</h3>
-                    <p class="info-desc">
-                        背景に漂う幾何学ノード群は、チームメンバーの「個の視点」と「相互作用」を象徴しています。<br>
-                        スライダーを操作して「対話強度」を上げると、個々の粒子が繋がり合い大きな共鳴パターンを描き出します。
+                <!-- リアルタイム・グループワーク動的グラフ -->
+                <div class="studio-graph-card">
+                    <div class="graph-header">
+                        <span class="graph-title">📊 チームシナジー vs パフォーマンス曲線 (Collective Intelligence Curve)</span>
+                        <span class="graph-status-badge" id="graph-badge">共創高パフォーマンス領域</span>
+                    </div>
+
+                    <div class="graph-canvas-container">
+                        <canvas id="graph-canvas"></canvas>
+                    </div>
+
+                    <div class="graph-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot dot-curve"></span>
+                            <span>集団知能・成果曲線</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot dot-point"></span>
+                            <span>現在のチーム動作点</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-text-meta" id="graph-meta">X: Synergy (0.8) | Y: Performance (88%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ページ著者セクション (Author Profile Section) -->
+        <section id="author" class="author-section">
+            <div class="section-header">
+                <div class="section-label">
+                    <span class="label-num">04</span>
+                    <span class="label-title">ABOUT THE AUTHOR</span>
+                </div>
+                <h2 class="section-heading">著者プロフィール</h2>
+            </div>
+
+            <div class="author-card">
+                <div class="author-avatar">
+                    <img src="TK_san.jpg" alt="Takahara" class="author-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="avatar-initial" style="display: none;">T</span>
+                </div>
+                <div class="author-content">
+                    <div class="author-header-info">
+                        <h3 class="author-name">Takahara</h3>
+                        <span class="author-role">Groupwork Dynamics Researcher & Web Architect</span>
+                    </div>
+                    <p class="author-bio">
+                        複雑系解析論、相空間の幾何学、および組織行動学の領域を交差させ、グループワークと共創（シナジー）のダイナミクスを研究・可視化しています。チームにおける微小な発言や相互作用が、いかにして大きな集団知能へと昇華されるかを探索し、持続可能で創造的なコラボレーションの普及を目指しています。
                     </p>
+                    <div class="author-meta-tags">
+                        <span class="author-tag">Complex Systems</span>
+                        <span class="author-tag">Collective Intelligence</span>
+                        <span class="author-tag">Team Facilitation</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -235,7 +281,7 @@
         <section id="reflection" class="craft-section">
             <div class="section-header">
                 <div class="section-label">
-                    <span class="label-num">04</span>
+                    <span class="label-num">05</span>
                     <span class="label-title">SELF-REFLECTION CHECKLIST</span>
                 </div>
                 <h2 class="section-heading">次回のグループワークに向けた問い</h2>
@@ -268,7 +314,7 @@
                 <span class="brand-symbol">◈</span>
                 <span class="brand-name">SYNERGY LAB</span>
             </div>
-            <p class="footer-copy">&copy; 2026 SYNERGY LAB. The Science & Art of Teamwork Dynamics.</p>
+            <p class="footer-copy">&copy; 2026 SYNERGY LAB. Written by Takahara. The Science & Art of Teamwork Dynamics.</p>
         </div>
     </footer>
 
