@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Minimal Web App</title>
+    <meta name="description" content="HTML, CSS, JavaScriptで構築された最小構成のモダンWebアプリケーション">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 背景グローエフェクト -->
+    <div class="bg-glow blob-1"></div>
+    <div class="bg-glow blob-2"></div>
+
+    <!-- ヘッダー / ナビゲーション -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">✦</span>
+                <span class="logo-text">Aura</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#hero">ホーム</a>
+                <a href="#features">特徴</a>
+                <a href="#interactive">体験</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="btn-icon" aria-label="テーマ切り替え">
+                    <span class="sun-icon">☀️</span>
+                    <span class="moon-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ヒーローセクション -->
+        <section id="hero" class="hero-section">
+            <div class="container hero-container">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span>HTML + CSS + JavaScript 最小構成</span>
+                </div>
+                <h1 class="hero-title">
+                    洗練されたシンプルな<br>
+                    <span class="gradient-text">Web体験を創造する</span>
+                </h1>
+                <p class="hero-subtitle">
+                    フレームワークに依存せず、ブラウザ標準のWeb技術だけで構築された超高速で美しくインタラクティブなWebサイトです。
+                </p>
+                <div class="hero-buttons">
+                    <a href="#interactive" class="btn btn-primary">今すぐ試す</a>
+                    <a href="#features" class="btn btn-glass">詳細を見る</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 特徴セクション -->
+        <section id="features" class="features-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">デザインと機能の融合</h2>
+                    <p class="section-subtitle">最小限のコードで最大限のインパクトを実現</p>
+                </div>
+                <div class="features-grid">
+                    <div class="glass-card feature-card">
+                        <div class="card-icon">⚡</div>
+                        <h3>軽量 & 超高速</h3>
+                        <p>外部ライブラリなし。ブラウザ本来のパフォーマンスを発揮し、一瞬でロードされます。</p>
+                    </div>
+                    <div class="glass-card feature-card">
+                        <div class="card-icon">🎨</div>
+                        <h3>モダンUI</h3>
+                        <p>グラスモルフィズム、CSS変数、繊細なグラデーションで構築された美しく快適なUIデザイン。</p>
+                    </div>
+                    <div class="glass-card feature-card">
+                        <div class="card-icon">✨</div>
+                        <h3>完全レスポンシブ</h3>
+                        <p>スマートフォンからデスクトップまで、あらゆる画面サイズにスムーズに適応します。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- インタラクティブセクション -->
+        <section id="interactive" class="interactive-section">
+            <div class="container">
+                <div class="glass-card interactive-box">
+                    <div class="interactive-header">
+                        <h2>インタラクティブデモ</h2>
+                        <p>ボタンをクリックしてJavaScriptの動的アクションを体験してください。</p>
+                    </div>
+
+                    <div class="interactive-content">
+                        <!-- カウンターコンポーネント -->
+                        <div class="demo-card">
+                            <h3>クリックスルーカウンター</h3>
+                            <div class="counter-display" id="counter-value">0</div>
+                            <div class="counter-actions">
+                                <button id="btn-decrement" class="btn btn-small">-1</button>
+                                <button id="btn-reset" class="btn btn-small btn-outline">リセット</button>
+                                <button id="btn-increment" class="btn btn-small btn-primary">+1</button>
+                            </div>
+                        </div>
+
+                        <!-- カラーパレットジェネレーター -->
+                        <div class="demo-card">
+                            <h3>カラーパレット</h3>
+                            <div class="color-preview" id="color-preview"></div>
+                            <p class="color-code" id="color-code">#6366F1</p>
+                            <button id="btn-random-color" class="btn btn-small btn-glass">ランダムカラー適用</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <p>&copy; 2026 Aura Site. Minimal HTML/CSS/JS Architecture.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
