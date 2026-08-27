@@ -3,126 +3,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Minimal Web App</title>
-    <meta name="description" content="HTML, CSS, JavaScriptで構築された最小構成のモダンWebアプリケーション">
+    <title>ATELIER MONOCHROME — Digital Craftsmanship</title>
+    <meta name="description" content="機能美とエディトリアルタイポグラフィが交差する、次世代のデジタルクラフト体験。">
+    
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- 背景グローエフェクト -->
-    <div class="bg-glow blob-1"></div>
-    <div class="bg-glow blob-2"></div>
+    <!-- カスタムカーソル -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-follower" id="cursor-follower"></div>
 
-    <!-- ヘッダー / ナビゲーション -->
-    <header class="navbar">
-        <div class="container nav-container">
-            <a href="#" class="logo">
-                <span class="logo-icon">✦</span>
-                <span class="logo-text">Aura</span>
+    <!-- グリッド背景ライン -->
+    <div class="grid-overlay">
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+    </div>
+
+    <!-- ナビゲーション -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="#" class="brand">
+                <span class="brand-symbol">◈</span>
+                <span class="brand-name">ATELIER MONO</span>
             </a>
-            <nav class="nav-links">
-                <a href="#hero">ホーム</a>
-                <a href="#features">特徴</a>
-                <a href="#interactive">体験</a>
-            </nav>
-            <div class="nav-actions">
-                <button id="theme-toggle" class="btn-icon" aria-label="テーマ切り替え">
-                    <span class="sun-icon">☀️</span>
-                    <span class="moon-icon">🌙</span>
-                </button>
+            
+            <div class="header-status">
+                <span class="status-indicator"></span>
+                <span class="status-text" id="live-clock">00:00:00 JST</span>
             </div>
+
+            <nav class="main-nav">
+                <a href="#hero" class="nav-item"><span class="nav-num">01</span> Manifest</a>
+                <a href="#interactive" class="nav-item"><span class="nav-num">02</span> Canvas Studio</a>
+                <a href="#craft" class="nav-item"><span class="nav-num">03</span> Works</a>
+            </nav>
+
+            <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
+                <span class="theme-text-dark">DARK</span>
+                <span class="theme-text-light">LIGHT</span>
+                <span class="theme-icon">◐</span>
+            </button>
         </div>
     </header>
 
     <main>
         <!-- ヒーローセクション -->
         <section id="hero" class="hero-section">
-            <div class="container hero-container">
-                <div class="badge">
-                    <span class="badge-dot"></span>
-                    <span>HTML + CSS + JavaScript 最小構成</span>
+            <div class="hero-container">
+                <div class="hero-meta">
+                    <span class="meta-tag">VOL. 04 / EDITION 2026</span>
+                    <span class="meta-tag">CRAFT & LOGIC</span>
                 </div>
-                <h1 class="hero-title">
-                    洗練されたシンプルな<br>
-                    <span class="gradient-text">Web体験を創造する</span>
+
+                <h1 class="hero-heading">
+                    <span class="block-line">Sculpting Digital</span>
+                    <span class="block-line serif-italic">Poetry in Code.</span>
                 </h1>
-                <p class="hero-subtitle">
-                    フレームワークに依存せず、ブラウザ標準のWeb技術だけで構築された超高速で美しくインタラクティブなWebサイトです。
+
+                <p class="hero-lead">
+                    定型化されたWebテンプレートを脱却し、独自の幾何学、インタラクション、そして深みのあるタイポグラフィで構築されるデジタル・クラフトワークスペース。
                 </p>
-                <div class="hero-buttons">
-                    <a href="#interactive" class="btn btn-primary">今すぐ試す</a>
-                    <a href="#features" class="btn btn-glass">詳細を見る</a>
+
+                <div class="hero-actions">
+                    <a href="#interactive" class="btn-primary">
+                        <span class="btn-text">Studio を体験する</span>
+                        <span class="btn-arrow">→</span>
+                    </a>
+                    <a href="#craft" class="btn-secondary">
+                        <span class="btn-text">作品アーカイブ</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- インタラクティブ背景キャンバス -->
+            <div class="hero-canvas-container">
+                <canvas id="hero-canvas"></canvas>
+                <div class="canvas-hint">
+                    <span class="hint-icon">⊹</span> マウスを動かすと幾何学パターンがインタラクティブに変容します
                 </div>
             </div>
         </section>
 
-        <!-- 特徴セクション -->
-        <section id="features" class="features-section">
-            <div class="container">
-                <div class="section-header">
-                    <h2 class="section-title">デザインと機能の融合</h2>
-                    <p class="section-subtitle">最小限のコードで最大限のインパクトを実現</p>
+        <!-- インタラクティブ・スタジオ・セクション -->
+        <section id="interactive" class="studio-section">
+            <div class="section-header">
+                <div class="section-label">
+                    <span class="label-num">02</span>
+                    <span class="label-title">INTERACTIVE CANVAS STUDIO</span>
                 </div>
-                <div class="features-grid">
-                    <div class="glass-card feature-card">
-                        <div class="card-icon">⚡</div>
-                        <h3>軽量 & 超高速</h3>
-                        <p>外部ライブラリなし。ブラウザ本来のパフォーマンスを発揮し、一瞬でロードされます。</p>
+                <h2 class="section-heading">パラメトリック・グラフィック生成器</h2>
+            </div>
+
+            <div class="studio-grid">
+                <!-- 制御パネル -->
+                <div class="studio-controls">
+                    <div class="control-group">
+                        <label for="param-density">パーティクル密度: <span id="val-density">120</span></label>
+                        <input type="range" id="param-density" min="30" max="250" value="120" class="custom-range">
                     </div>
-                    <div class="glass-card feature-card">
-                        <div class="card-icon">🎨</div>
-                        <h3>モダンUI</h3>
-                        <p>グラスモルフィズム、CSS変数、繊細なグラデーションで構築された美しく快適なUIデザイン。</p>
+
+                    <div class="control-group">
+                        <label for="param-speed">回転スピード: <span id="val-speed">1.0</span>x</label>
+                        <input type="range" id="param-speed" min="0.1" max="3.0" step="0.1" value="1.0" class="custom-range">
                     </div>
-                    <div class="glass-card feature-card">
-                        <div class="card-icon">✨</div>
-                        <h3>完全レスポンシブ</h3>
-                        <p>スマートフォンからデスクトップまで、あらゆる画面サイズにスムーズに適応します。</p>
+
+                    <div class="control-group">
+                        <label for="param-mode">描画モード</label>
+                        <div class="mode-buttons">
+                            <button class="mode-btn active" data-mode="grid">GRID</button>
+                            <button class="mode-btn" data-mode="wave">WAVE</button>
+                            <button class="mode-btn" data-mode="vortex">VORTEX</button>
+                        </div>
+                    </div>
+
+                    <div class="studio-stats">
+                        <div class="stat-item">
+                            <span class="stat-title">FPS</span>
+                            <span class="stat-value" id="fps-counter">60</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-title">CANVAS RES</span>
+                            <span class="stat-value" id="res-indicator">1080p</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-reset-studio" class="btn-reset">設定をリセット</button>
+                </div>
+
+                <!-- リアルタイムキャンバスビュー -->
+                <div class="studio-viewport">
+                    <canvas id="studio-canvas"></canvas>
+                    <div class="viewport-overlay">
+                        <span class="corner-tag top-left">+ LIVE PARAMETRIC FEED</span>
+                        <span class="corner-tag bottom-right" id="mouse-coords">X: 000 | Y: 000</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- インタラクティブセクション -->
-        <section id="interactive" class="interactive-section">
-            <div class="container">
-                <div class="glass-card interactive-box">
-                    <div class="interactive-header">
-                        <h2>インタラクティブデモ</h2>
-                        <p>ボタンをクリックしてJavaScriptの動的アクションを体験してください。</p>
-                    </div>
-
-                    <div class="interactive-content">
-                        <!-- カウンターコンポーネント -->
-                        <div class="demo-card">
-                            <h3>クリックスルーカウンター</h3>
-                            <div class="counter-display" id="counter-value">0</div>
-                            <div class="counter-actions">
-                                <button id="btn-decrement" class="btn btn-small">-1</button>
-                                <button id="btn-reset" class="btn btn-small btn-outline">リセット</button>
-                                <button id="btn-increment" class="btn btn-small btn-primary">+1</button>
-                            </div>
-                        </div>
-
-                        <!-- カラーパレットジェネレーター -->
-                        <div class="demo-card">
-                            <h3>カラーパレット</h3>
-                            <div class="color-preview" id="color-preview"></div>
-                            <p class="color-code" id="color-code">#6366F1</p>
-                            <button id="btn-random-color" class="btn btn-small btn-glass">ランダムカラー適用</button>
-                        </div>
-                    </div>
+        <!-- 作品 / コンセプト アーカイブ -->
+        <section id="craft" class="craft-section">
+            <div class="section-header">
+                <div class="section-label">
+                    <span class="label-num">03</span>
+                    <span class="label-title">DESIGN PHILOSOPHY & CRAFT</span>
                 </div>
+                <h2 class="section-heading">構造と表現のコア・コンセプト</h2>
+            </div>
+
+            <div class="craft-grid">
+                <article class="craft-card">
+                    <div class="card-num">01 / ARCHITECTURE</div>
+                    <h3 class="card-title">構造的グリッドと空間</h3>
+                    <p class="card-desc">無駄な装飾を削ぎ落とし、1pxのラインと均等なパディングが生む余白の美学。情報と視覚が調和する構造体。</p>
+                    <div class="card-footer">
+                        <span class="tag">Typography</span>
+                        <span class="tag">Grid Layout</span>
+                    </div>
+                </article>
+
+                <article class="craft-card">
+                    <div class="card-num">02 / KINETICS</div>
+                    <h3 class="card-title">流動するインタラクション</h3>
+                    <p class="card-desc">ユーザーの視線とカーソルの軌跡に呼応するスムーズな幾何学モジュール。触れるたびに新たな表情を覗かせる。</p>
+                    <div class="card-footer">
+                        <span class="tag">HTML5 Canvas</span>
+                        <span class="tag">WebGL-like Math</span>
+                    </div>
+                </article>
+
+                <article class="craft-card">
+                    <div class="card-num">03 / TONALITY</div>
+                    <h3 class="card-title">深く温かみのあるトーン</h3>
+                    <p class="card-desc">単なる完全ブラックではなく、チャコールグレーとウォームサンドが織りなすエディトリアルなカラーパレット。</p>
+                    <div class="card-footer">
+                        <span class="tag">Dual Palette</span>
+                        <span class="tag">Minimal UX</span>
+                    </div>
+                </article>
             </div>
         </section>
     </main>
 
-    <!-- フッター -->
-    <footer class="footer">
-        <div class="container footer-container">
-            <p>&copy; 2026 Aura Site. Minimal HTML/CSS/JS Architecture.</p>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-symbol">◈</span>
+                <span class="brand-name">ATELIER MONOCHROME</span>
+            </div>
+            <p class="footer-copy">&copy; 2026 ATELIER MONO. Crafted with Pure HTML, CSS & Vanilla JavaScript.</p>
         </div>
     </footer>
 
